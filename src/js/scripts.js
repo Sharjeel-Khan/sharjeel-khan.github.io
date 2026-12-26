@@ -53,20 +53,61 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const reducedMotion =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const revealSectionImmediately = (target) => {
+    if (!target) return;
+    if (target.classList.contains("reveal")) {
+      target.classList.add("is-visible");
+    }
+    target.querySelectorAll(".reveal").forEach((el) => {
+      el.classList.add("is-visible");
+    });
+  };
+
+  const navigateToHash = (href) => {
+    if (!href || !href.startsWith("#")) return;
+    const id = href.slice(1);
+    const behavior = reducedMotion ? "auto" : "smooth";
+    if (id === "page-top") {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target) return;
+    revealSectionImmediately(target);
+    target.scrollIntoView({ behavior, block: "start" });
+  };
+
   const navbarToggler = document.body.querySelector(".navbar-toggler");
   const navbarCollapse = document.body.querySelector("#navbarSupportedContent");
-  if (navbarToggler && navbarCollapse) {
-    const responsiveNavItems = Array.from(
-      navbarCollapse.querySelectorAll("a.nav-link")
+  if (sideNav) {
+    const navAnchors = Array.from(
+      sideNav.querySelectorAll('a.nav-link[href^="#"], a.navbar-brand[href^="#"]')
     );
-    responsiveNavItems.forEach((item) => {
-      item.addEventListener("click", () => {
-        if (
+    navAnchors.forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const href = link.getAttribute("href");
+        if (!href || !href.startsWith("#")) return;
+        e.preventDefault();
+
+        const isMobileOpen =
+          navbarToggler &&
+          navbarCollapse &&
           window.getComputedStyle(navbarToggler).display !== "none" &&
-          navbarCollapse.classList.contains("show")
-        ) {
+          navbarCollapse.classList.contains("show");
+
+        if (isMobileOpen) {
           bootstrap.Collapse.getOrCreateInstance(navbarCollapse).hide();
         }
+
+        if (history.pushState) {
+          history.pushState(null, "", href);
+        }
+
+        window.requestAnimationFrame(() => navigateToHash(href));
       });
     });
   }
@@ -95,9 +136,6 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   const revealEls = Array.from(document.querySelectorAll(".reveal"));
-  const reducedMotion =
-    window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (revealEls.length > 0) {
     if (reducedMotion || !("IntersectionObserver" in window)) {
       revealEls.forEach((el) => el.classList.add("is-visible"));
@@ -1153,7 +1191,11 @@ window.addEventListener("DOMContentLoaded", () => {
       closeModal();
       const target = document.getElementById(id);
       if (target) {
-        target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+        revealSectionImmediately(target);
+        target.scrollIntoView({
+          behavior: reducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
       }
     };
 

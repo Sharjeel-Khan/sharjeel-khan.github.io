@@ -1,6 +1,7 @@
 section.resume-section {
   display: flex;
   align-items: center;
+  scroll-margin-top: $navbar-base-height;
   padding-left: 1.15rem;
   padding-right: 1.15rem;
   padding-top: 3.25rem;
@@ -20,6 +21,7 @@ section.resume-section {
 }
 @include media-breakpoint-up(lg) {
   section.resume-section {
+    scroll-margin-top: 0;
     min-height: 100vh;
     padding-left: 3rem;
     padding-right: 3rem;

@@ -11994,7 +11994,7 @@ html {
 }
 
 body {
-  padding-top: 3.375rem;
+  padding-top: 3.5rem;
   color: #6c757d;
 }
 
@@ -13864,6 +13864,7 @@ body.dark-mode #sideNav {
 section.resume-section {
   display: flex;
   align-items: center;
+  scroll-margin-top: 3.5rem;
   padding-left: 1.15rem;
   padding-right: 1.15rem;
   padding-top: 3.25rem;
@@ -13884,6 +13885,7 @@ section.resume-section .resume-section-content {
 }
 @media (min-width: 992px) {
   section.resume-section {
+    scroll-margin-top: 0;
     min-height: 100vh;
     padding-left: 3rem;
     padding-right: 3rem;
