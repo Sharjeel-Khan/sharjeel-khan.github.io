@@ -801,4 +801,134 @@
       }
     },
   });
+
+  // ── 9. Alan Wake 1 & 2 · Flashlight, Clicker & Manuscript Pages ───────
+  const AW_PAGES = [
+    {
+      era: "Alan Wake (2010) \u00B7 Departure",
+      place: "Bright Falls",
+      title: "Page 1 \u2014 Cauldron Lake",
+      body: "Stephen King once wrote that nightmares exist outside of logic, and there\u2019s little fun to be had in explanations; they\u2019re antithetical to the poetry of fear. In a horror story, the victim keeps asking why \u2014 but there can be no explanation.",
+      quote: "It\u2019s not a lake, it\u2019s an ocean.",
+    },
+    {
+      era: "Alan Wake II (2023) \u00B7 Initiation / Return",
+      place: "The Dark Place",
+      title: "Page 2 \u2014 The Writer\u2019s Room",
+      body: "The story is a monster, and monsters wear many faces. Every draft pulls deeper beneath the surface of Cauldron Lake \u2014 rewriting the dark until the light finally cuts through.",
+      quote: "It\u2019s not a loop. It\u2019s a spiral.",
+    },
+  ];
+
+  register({
+    id: "alanwake",
+    title: "Alan Wake 1 & 2 · The Clicker",
+    aliases: ["wake", "alan", "alanwake", "flashlight", "clicker", "brightfalls", "spiral"],
+    hint: "Shine a light in the dark \u2014 then press the Clicker.",
+    run: () => {
+      let mode = "flashlight";
+      let pageIdx = 0;
+
+      const overlay = mountOverlay("ee-aw-overlay", "", {
+        label: "Alan Wake Flashlight and Manuscript",
+        closeOnBackdrop: false,
+      });
+
+      const contentRoot = document.createElement("div");
+      overlay.insertBefore(contentRoot, overlay.firstChild);
+
+      const triggerFlash = () => {
+        const flash = document.createElement("div");
+        flash.className = "aw-flash";
+        overlay.appendChild(flash);
+        setTimeout(() => {
+          if (flash.parentNode) flash.parentNode.removeChild(flash);
+        }, 440);
+      };
+
+      const renderAw = () => {
+        if (mode === "flashlight") {
+          contentRoot.innerHTML = `
+            <div class="aw-darkness" data-aw-dark></div>
+            <div class="aw-hint-pill">Move cursor or tap to aim Flashlight &middot; Bright Falls / The Dark Place</div>
+            <div class="aw-clicker-bar">
+              <button type="button" class="aw-clicker-btn" data-aw-clicker>&#9211; Press the Clicker</button>
+            </div>
+          `;
+          const darkEl = contentRoot.querySelector("[data-aw-dark]");
+          const clickerBtn = contentRoot.querySelector("[data-aw-clicker]");
+          const updateBeam = (clientX, clientY) => {
+            if (!darkEl) return;
+            const xPct = Math.max(0, Math.min(100, (clientX / window.innerWidth) * 100));
+            const yPct = Math.max(0, Math.min(100, (clientY / window.innerHeight) * 100));
+            darkEl.style.setProperty("--aw-x", `${xPct}%`);
+            darkEl.style.setProperty("--aw-y", `${yPct}%`);
+          };
+          if (darkEl) {
+            darkEl.addEventListener("mousemove", (e) => updateBeam(e.clientX, e.clientY));
+            darkEl.addEventListener(
+              "touchmove",
+              (e) => {
+                if (e.touches && e.touches[0]) {
+                  updateBeam(e.touches[0].clientX, e.touches[0].clientY);
+                }
+              },
+              { passive: true }
+            );
+            darkEl.addEventListener("click", (e) => updateBeam(e.clientX, e.clientY));
+          }
+          if (clickerBtn) {
+            clickerBtn.addEventListener("click", () => {
+              triggerFlash();
+              mode = "manuscript";
+              renderAw();
+            });
+          }
+        } else {
+          const p = AW_PAGES[pageIdx];
+          const nextLabel = pageIdx === 0 ? "Read Alan Wake II Page \u2192" : "Read Alan Wake 1 Page \u2192";
+          contentRoot.innerHTML = `
+            <div class="aw-manuscript-wrap" data-aw-backdrop>
+              <div class="aw-paper">
+                <div class="aw-paper-head">
+                  <span>${p.era}</span>
+                  <span>${p.place}</span>
+                </div>
+                <div class="aw-paper-title">${p.title}</div>
+                <p class="aw-paper-body">${p.body}</p>
+                <p class="aw-paper-quote">&ldquo;${p.quote}&rdquo;</p>
+                <div class="aw-paper-actions">
+                  <button type="button" class="aw-page-btn" data-aw-turn>${nextLabel}</button>
+                  <button type="button" class="aw-page-btn aw-page-btn-dark" data-aw-back>&#9211; Back to Flashlight</button>
+                </div>
+              </div>
+            </div>
+          `;
+          const turnBtn = contentRoot.querySelector("[data-aw-turn]");
+          const backBtn = contentRoot.querySelector("[data-aw-back]");
+          const backdrop = contentRoot.querySelector("[data-aw-backdrop]");
+          if (turnBtn) {
+            turnBtn.addEventListener("click", () => {
+              pageIdx = (pageIdx + 1) % AW_PAGES.length;
+              renderAw();
+            });
+          }
+          if (backBtn) {
+            backBtn.addEventListener("click", () => {
+              triggerFlash();
+              mode = "flashlight";
+              renderAw();
+            });
+          }
+          if (backdrop) {
+            backdrop.addEventListener("click", (e) => {
+              if (e.target === backdrop) closeActive();
+            });
+          }
+        }
+      };
+
+      renderAw();
+    },
+  });
 })();
