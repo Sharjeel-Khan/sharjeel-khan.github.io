@@ -15495,6 +15495,103 @@ body.dark-mode #sideNav .nav-link.active {
   background: #e0f2fe;
 }
 
+/* ── 12. Ace Attorney · OBJECTION! Slam ──────────────────────────────── */
+@keyframes aa-shake {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.22) rotate(-7deg);
+    opacity: 0;
+  }
+  25% {
+    transform: translate3d(-8px, 5px, 0) scale(1.04) rotate(-3deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(7px, -4px, 0) scale(1.02) rotate(-5deg);
+  }
+  70% {
+    transform: translate3d(-4px, 2px, 0) scale(1) rotate(-3.5deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(-4deg);
+    opacity: 1;
+  }
+}
+.ee-aa-overlay {
+  background: rgba(8, 12, 22, 0.72);
+}
+
+.aa-wrap {
+  width: min(460px, 92vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.aa-burst {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.15rem 2.2rem;
+  background: #dc2626;
+  color: #fde047;
+  border: 5px solid #090909;
+  box-shadow: 10px 10px 0 #090909, 0 0 42px rgba(220, 38, 38, 0.55);
+  transform: rotate(-4deg);
+  animation: aa-shake 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+
+.aa-burst-text {
+  font-family: Impact, "Arial Black", "Helvetica Neue", sans-serif;
+  font-size: clamp(2.1rem, 8.5vw, 3.25rem);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #fde047;
+  text-shadow: 4px 4px 0 #090909, -2px -2px 0 #090909, 2px -2px 0 #090909, -2px 2px 0 #090909;
+}
+
+.aa-court-box {
+  width: 100%;
+  padding: 1.05rem 1.25rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(12, 26, 58, 0.96) 0%, rgba(7, 16, 38, 0.98) 100%);
+  border: 2px solid #93c5fd;
+  box-shadow: inset 0 0 0 2px rgba(30, 58, 138, 0.72), 0 18px 46px rgba(0, 0, 0, 0.72);
+  text-align: left;
+  color: #ffffff;
+}
+
+.aa-speaker {
+  display: inline-block;
+  padding: 0.18rem 0.7rem;
+  border-radius: 5px;
+  background: #059669;
+  border: 1px solid #a7f3d0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  margin-bottom: 0.55rem;
+}
+
+.aa-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #f8fafc;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-burst {
+    animation: none;
+  }
+}
 @media print {
   .ee-overlay,
   .ee-trophy-toast {

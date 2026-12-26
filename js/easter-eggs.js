@@ -1187,4 +1187,31 @@
       renderBp();
     },
   });
+
+  // ── 12. Ace Attorney · OBJECTION! Slam ────────────────────────────────
+  register({
+    id: "aceattorney",
+    title: "Ace Attorney · OBJECTION!",
+    aliases: ["objection", "phoenix", "aceattorney", "ace attorney", "wright"],
+    hint: "Your Honor, there is a contradiction in this testimony!",
+    run: () => {
+      mountOverlay(
+        "ee-aa-overlay",
+        `
+          <div class="aa-wrap">
+            <div class="aa-burst">
+              <span class="aa-burst-text">OBJECTION!</span>
+            </div>
+            <div class="aa-court-box">
+              <div class="aa-speaker">Phoenix Wright</div>
+              <p class="aa-text">
+                Your Honor! That statement clearly contradicts the evidence right here on this page!
+              </p>
+            </div>
+          </div>
+        `,
+        { label: "Ace Attorney OBJECTION!" }
+      );
+    },
+  });
 })();
