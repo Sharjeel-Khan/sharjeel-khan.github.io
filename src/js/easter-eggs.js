@@ -931,4 +931,80 @@
       renderAw();
     },
   });
+
+  // ── 10. Control · FBC [REDACTED] Case File ────────────────────────────
+  register({
+    id: "control",
+    title: "Control · FBC Case File",
+    aliases: ["control", "fbc", "redacted", "oldesthouse", "oldest house", "director"],
+    hint: "Classified Federal Bureau of Control dossier \u2014 click to declassify.",
+    run: () => {
+      const overlay = mountOverlay(
+        "ee-ctrl-overlay",
+        `
+          <div class="ctrl-dossier">
+            <div class="ctrl-head">
+              <div>
+                <div class="ctrl-org">Federal Bureau of Control</div>
+                <div class="ctrl-case">OBJECT OF POWER // CASE FILE #42</div>
+              </div>
+              <svg class="ctrl-pyramid" viewBox="0 0 60 52" aria-hidden="true">
+                <polygon points="4,4 56,4 30,48" fill="#18181b" />
+              </svg>
+            </div>
+            <p class="ctrl-body">
+              Field agents reported an anomalous signal inside
+              <button type="button" class="ctrl-redact" data-ctrl-redact>THE OLDEST HOUSE</button>.
+              Parautilitarian readings match previous incidents linked to
+              <button type="button" class="ctrl-redact" data-ctrl-redact>THE BOARD</button>
+              and resonant echoes from the
+              <button type="button" class="ctrl-redact" data-ctrl-redact>ASTRAL PLANE</button>.
+              Director oversight has been
+              <button type="button" class="ctrl-redact" data-ctrl-redact>AUTHORIZED</button>.
+            </p>
+            <div class="ctrl-hint" data-ctrl-status>
+              Click any black bar above to declassify (0 / 4 revealed).
+            </div>
+            <div class="ctrl-footer">
+              <span class="ctrl-clearance">Clearance: Director</span>
+              <button type="button" class="ctrl-btn" data-ctrl-all>Declassify All</button>
+            </div>
+          </div>
+        `,
+        { label: "Control FBC Classified Dossier" }
+      );
+
+      const bars = Array.from(overlay.querySelectorAll("[data-ctrl-redact]"));
+      const statusEl = overlay.querySelector("[data-ctrl-status]");
+      const allBtn = overlay.querySelector("[data-ctrl-all]");
+
+      const syncStatus = () => {
+        const revealed = bars.filter((b) => b.classList.contains("is-revealed")).length;
+        if (statusEl) {
+          statusEl.textContent =
+            revealed === bars.length
+              ? `File fully declassified (${revealed} / ${bars.length} revealed).`
+              : `Click any black bar above to declassify (${revealed} / ${bars.length} revealed).`;
+        }
+        if (allBtn) {
+          allBtn.textContent = revealed === bars.length ? "Redact All" : "Declassify All";
+        }
+      };
+
+      bars.forEach((bar) => {
+        bar.addEventListener("click", () => {
+          bar.classList.toggle("is-revealed");
+          syncStatus();
+        });
+      });
+
+      if (allBtn) {
+        allBtn.addEventListener("click", () => {
+          const allOpen = bars.every((b) => b.classList.contains("is-revealed"));
+          bars.forEach((b) => b.classList.toggle("is-revealed", !allOpen));
+          syncStatus();
+        });
+      }
+    },
+  });
 })();
