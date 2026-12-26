@@ -1008,6 +1008,160 @@
   }
 }
 
+/* ── 8. Hollow Knight · Hallownest Lore Tablet & Bench ───────────────── */
+@keyframes hk-mote-drift {
+  0% {
+    transform: translate3d(0, 22px, 0) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(14px, -170px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes hk-heal-flash {
+  0% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.ee-hk-overlay {
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(44, 58, 80, 0.44) 0%,
+    rgba(10, 12, 18, 0.96) 66%,
+    #05060a 100%
+  );
+  overflow: hidden;
+}
+
+.hk-mote {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f8fafc;
+  box-shadow:
+    0 0 12px #ffffff,
+    0 0 22px rgba(226, 232, 240, 0.72);
+  pointer-events: none;
+  z-index: 1;
+  animation: hk-mote-drift var(--hk-dur, 4.5s) ease-in-out infinite;
+  animation-delay: var(--hk-del, 0s);
+}
+
+.hk-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 10058;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.92), rgba(226, 232, 240, 0.3));
+  animation: hk-heal-flash 0.78s ease-out forwards;
+}
+
+.hk-card {
+  position: relative;
+  z-index: 2;
+  width: min(460px, 92vw);
+  padding: 2rem 1.65rem;
+  text-align: center;
+  color: #f8fafc;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.hk-mask {
+  width: 68px;
+  height: 74px;
+  display: block;
+  margin: 0 auto 0.85rem;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.35));
+}
+
+.hk-flourish {
+  width: min(260px, 74vw);
+  height: 22px;
+  display: block;
+  margin: 0.45rem auto;
+  color: rgba(226, 232, 240, 0.86);
+}
+
+.hk-area {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.76rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(203, 213, 225, 0.78);
+  margin: 0.55rem 0 0.45rem;
+}
+
+.hk-quote {
+  font-size: clamp(1.25rem, 4.5vw, 1.55rem);
+  font-style: italic;
+  line-height: 1.45;
+  color: #ffffff;
+  margin: 0 0 0.65rem;
+  min-height: 3.4rem;
+}
+
+.hk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.05rem;
+}
+
+.hk-btn {
+  padding: 0.44rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.hk-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.hk-btn-muted {
+  border-color: rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+}
+
+.hk-status {
+  margin-top: 0.85rem;
+  min-height: 1.2rem;
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: #e2e8f0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-mote,
+  .hk-flash {
+    animation: none;
+  }
+}
+
 @media print {
   .ee-overlay,
   .ee-trophy-toast {

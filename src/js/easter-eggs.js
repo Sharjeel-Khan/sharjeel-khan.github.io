@@ -709,4 +709,96 @@
       );
     },
   });
+
+  // ── 8. Hollow Knight · Hallownest Lore Tablet & Bench ─────────────────
+  const HK_LORE = [
+    { area: "Hallownest", text: "Higher beings, these words are for you alone." },
+    { area: "The Abyss", text: "No cost too great. No mind to think. No will to break." },
+    { area: "City of Tears", text: "In wilds beyond they speak your name with reverence and regret." },
+    { area: "Dirtmouth", text: "Take a moment to rest upon the bench, wanderer." },
+  ];
+  let hkIndex = 0;
+
+  const HK_MASK_SVG = `
+    <svg class="hk-mask" viewBox="0 0 80 86" aria-hidden="true">
+      <path d="M22 6 C14 18 14 34 22 44 C18 56 20 74 40 78 C60 74 62 56 58 44 C66 34 66 18 58 6 C54 18 48 26 40 26 C32 26 26 18 22 6 Z"
+        fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+      <ellipse cx="30" cy="54" rx="5.5" ry="8" fill="#090b10" />
+      <ellipse cx="50" cy="54" rx="5.5" ry="8" fill="#090b10" />
+    </svg>
+  `;
+
+  const HK_FLOURISH_SVG = `
+    <svg class="hk-flourish" viewBox="0 0 280 24" fill="none" aria-hidden="true">
+      <path d="M8 12 H112 M168 12 H272" stroke="currentColor" stroke-width="1.2" />
+      <path d="M112 12 C122 4 132 4 140 12 C148 4 158 4 168 12 C158 20 148 20 140 12 C132 20 122 20 112 12 Z" stroke="currentColor" stroke-width="1.4" />
+      <circle cx="140" cy="12" r="2.8" fill="currentColor" />
+      <circle cx="96" cy="12" r="1.8" fill="currentColor" />
+      <circle cx="184" cy="12" r="1.8" fill="currentColor" />
+    </svg>
+  `;
+
+  register({
+    id: "hollowknight",
+    title: "Hollow Knight · Hallownest Tablet",
+    aliases: ["knight", "hollow", "hollowknight", "bench", "hallownest"],
+    hint: "Higher beings, these words are for you alone.",
+    run: () => {
+      const motes = Array.from({ length: 16 }, (_, i) => {
+        const left = (i * 13 + 5) % 92;
+        const bottom = (i % 4) * 14;
+        const dur = (3.6 + (i % 4) * 0.9).toFixed(1);
+        const del = ((i % 5) * 0.5).toFixed(1);
+        return `<span class="hk-mote" style="left:${left}%;bottom:${bottom}%;--hk-dur:${dur}s;--hk-del:${del}s" aria-hidden="true"></span>`;
+      }).join("");
+
+      const entry = HK_LORE[hkIndex];
+      const overlay = mountOverlay(
+        "ee-hk-overlay",
+        `
+          ${motes}
+          <div class="hk-card">
+            ${HK_MASK_SVG}
+            ${HK_FLOURISH_SVG}
+            <div class="hk-area" data-hk-area>${entry.area}</div>
+            <p class="hk-quote" data-hk-quote>&ldquo;${entry.text}&rdquo;</p>
+            ${HK_FLOURISH_SVG}
+            <div class="hk-actions">
+              <button type="button" class="hk-btn" data-hk-rest>Rest at Bench</button>
+              <button type="button" class="hk-btn hk-btn-muted" data-hk-next>Next Tablet &rarr;</button>
+            </div>
+            <div class="hk-status" data-hk-status aria-live="polite"></div>
+          </div>
+        `,
+        { label: "Hollow Knight Hallownest Tablet" }
+      );
+
+      const restBtn = overlay.querySelector("[data-hk-rest]");
+      const nextBtn = overlay.querySelector("[data-hk-next]");
+      const areaEl = overlay.querySelector("[data-hk-area]");
+      const quoteEl = overlay.querySelector("[data-hk-quote]");
+      const statusEl = overlay.querySelector("[data-hk-status]");
+
+      if (restBtn) {
+        restBtn.addEventListener("click", () => {
+          const flash = document.createElement("div");
+          flash.className = "hk-flash";
+          overlay.appendChild(flash);
+          setTimeout(() => {
+            if (flash.parentNode) flash.parentNode.removeChild(flash);
+          }, 800);
+          if (statusEl) statusEl.textContent = "\u2726 Health Restored \u00B7 Progress Saved \u2726";
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          hkIndex = (hkIndex + 1) % HK_LORE.length;
+          const next = HK_LORE[hkIndex];
+          if (areaEl) areaEl.textContent = next.area;
+          if (quoteEl) quoteEl.textContent = `\u201C${next.text}\u201D`;
+        });
+      }
+    },
+  });
 })();
