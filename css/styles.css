@@ -14353,6 +14353,109 @@ body.dark-mode #sideNav .nav-link.active {
     opacity: 0.35;
   }
 }
+/* ── 3. Zelda: Tears of the Kingdom · Korok Seed ─────────────────────── */
+.ee-totk-overlay {
+  background: rgba(6, 12, 10, 0.72);
+}
+
+.totk-dialog {
+  width: min(460px, 92vw);
+  padding: 1.4rem 1.55rem 1.25rem;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(19, 30, 26, 0.96) 0%, rgba(12, 20, 17, 0.98) 100%);
+  border: 2px solid rgba(212, 184, 114, 0.85);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(212, 184, 114, 0.18);
+  color: #f8f5e6;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  text-align: left;
+}
+
+.totk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.totk-speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.22rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(212, 184, 114, 0.16);
+  border: 1px solid rgba(212, 184, 114, 0.55);
+  color: #f3dfb0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.totk-leaf-svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.totk-game {
+  font-size: 0.85rem;
+  color: #a7c4b5;
+  letter-spacing: 0.04em;
+}
+
+.totk-quote {
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f8f5e6;
+  margin: 0 0 0.45rem;
+}
+
+.totk-sub {
+  font-size: 1rem;
+  font-style: italic;
+  color: #c7d4cc;
+  margin: 0 0 1.05rem;
+}
+
+.totk-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(212, 184, 114, 0.28);
+}
+
+.totk-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+}
+
+.totk-close-pill {
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 184, 114, 0.45);
+  background: rgba(212, 184, 114, 0.12);
+  color: #e6cf94;
+  font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.totk-close-pill:hover {
+  background: rgba(212, 184, 114, 0.24);
+}
+
 @media print {
   .ee-overlay,
   .ee-trophy-toast {

@@ -327,4 +327,55 @@
       );
     },
   });
+
+  // ── 3. Zelda: Tears of the Kingdom · Korok Seed ───────────────────────
+  const KOROK_KEY = "smkhan_korok_seeds";
+  const nextKorokCount = () => {
+    try {
+      const prev = parseInt(localStorage.getItem(KOROK_KEY) || "0", 10);
+      const next = Math.min(900, (Number.isFinite(prev) ? prev : 0) + 1);
+      localStorage.setItem(KOROK_KEY, String(next));
+      return next;
+    } catch (_) {
+      return 1;
+    }
+  };
+
+  register({
+    id: "totk",
+    title: "Tears of the Kingdom · Korok Seed",
+    aliases: ["korok", "totk", "zelda", "yahaha", "hyrule"],
+    hint: "Yahaha! You found me!",
+    run: () => {
+      const seeds = nextKorokCount();
+      const overlay = mountOverlay(
+        "ee-totk-overlay",
+        `
+          <div class="totk-dialog">
+            <div class="totk-head">
+              <span class="totk-speaker">
+                <svg class="totk-leaf-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2 C7 4 4 9 5 15 C6 19 9 21 12 22 C15 21 18 19 19 15 C20 9 17 4 12 2 Z" fill="#7cb342" stroke="#d4b872" stroke-width="1.4" />
+                  <circle cx="9.5" cy="11.5" r="1.2" fill="#1b2a19" />
+                  <circle cx="14.5" cy="11.5" r="1.2" fill="#1b2a19" />
+                  <path d="M10.5 15 Q12 16.5 13.5 15" fill="none" stroke="#1b2a19" stroke-width="1.3" stroke-linecap="round" />
+                </svg>
+                Korok
+              </span>
+              <span class="totk-game">Tears of the Kingdom</span>
+            </div>
+            <p class="totk-quote">&ldquo;Yahaha! You found me!&rdquo;</p>
+            <p class="totk-sub">You received a Korok Seed. It has a distinct smell.</p>
+            <div class="totk-footer">
+              <span class="totk-counter">Korok Seeds: ${seeds} / 900</span>
+              <button type="button" class="totk-close-pill">&#9660; Close</button>
+            </div>
+          </div>
+        `,
+        { label: "Tears of the Kingdom Korok Seed" }
+      );
+      const closeBtn = overlay.querySelector(".totk-close-pill");
+      if (closeBtn) closeBtn.addEventListener("click", closeActive);
+    },
+  });
 })();
