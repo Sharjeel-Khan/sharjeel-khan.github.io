@@ -1007,4 +1007,184 @@
       }
     },
   });
+
+  // ── 11. Blue Prince · Randomized Mt. Holly Room Drafter ───────────────
+  const BP_ROOMS = [
+    { id: "obs", name: "Observatory", tone: "blue", cost: 1, doors: ["N", "S", "E"], dSteps: 0, dGems: 0, dKeys: 1, desc: "Constellations align: gain +1 Key." },
+    { id: "con", name: "Conservatory", tone: "green", cost: 0, doors: ["N", "E"], dSteps: 2, dGems: 0, dKeys: 0, desc: "Quiet glasshouse: gain +2 Steps." },
+    { id: "lib", name: "Library", tone: "blue", cost: 1, doors: ["N", "S", "W"], dSteps: 1, dGems: 0, dKeys: 1, desc: "Rare folio discovered: +1 Key, +1 Step." },
+    { id: "par", name: "Parlor", tone: "blue", cost: 0, doors: ["N", "E", "W"], dSteps: 0, dGems: 2, dKeys: 0, desc: "Three-box puzzle solved: gain +2 Gems." },
+    { id: "bil", name: "Billiard Room", tone: "blue", cost: 0, doors: ["S", "E", "W"], dSteps: 0, dGems: 0, dKeys: 1, desc: "Dartboard solved: gain +1 Key." },
+    { id: "cty", name: "Courtyard", tone: "green", cost: 1, doors: ["N", "S", "E", "W"], dSteps: 0, dGems: 2, dKeys: 0, desc: "Four open exits: find +2 Gems." },
+    { id: "clk", name: "Clock Tower", tone: "blue", cost: 1, doors: ["N", "S"], dSteps: 2, dGems: 0, dKeys: 1, desc: "Chimes at the sacred hour: +1 Key, +2 Steps." },
+    { id: "pan", name: "Pantry", tone: "blue", cost: 0, doors: ["S", "E"], dSteps: 4, dGems: 0, dKeys: 0, desc: "Fresh provisions: gain +4 Steps." },
+    { id: "vlt", name: "Vault", tone: "blue", cost: 2, doors: ["S"], dSteps: 0, dGems: 1, dKeys: 3, desc: "Steel door opens: +3 Keys, +1 Gem." },
+    { id: "chp", name: "Chapel", tone: "red", cost: 0, doors: ["N", "E", "W"], dSteps: -1, dGems: 1, dKeys: 0, desc: "Stained glass shadows: -1 Step, +1 Gem." },
+    { id: "drk", name: "Darkroom", tone: "red", cost: 0, doors: ["N", "S", "W"], dSteps: 0, dGems: 1, dKeys: 0, desc: "Breakers trip in the dark: +1 Gem." },
+    { id: "bed", name: "Bedroom", tone: "purple", cost: 0, doors: ["S", "W"], dSteps: 3, dGems: 0, dKeys: 0, desc: "Brief rest in Mt. Holly: +3 Steps." },
+    { id: "ant", name: "Antechamber", tone: "gold", cost: 1, doors: ["N", "S", "E", "W"], dSteps: 0, dGems: 0, dKeys: 0, desc: "The northern lever clicks — Room 46 awaits!", isRoom46: true },
+  ];
+
+  const renderBlueprintSvg = (doors) => {
+    const has = (d) => doors.includes(d);
+    return `
+      <svg class="bp-plan-svg" viewBox="0 0 100 54" fill="none" aria-hidden="true">
+        <rect x="24" y="8" width="52" height="38" stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-dasharray="3 2" />
+        ${has("N") ? '<line x1="42" y1="8" x2="58" y2="8" stroke="#fde68a" stroke-width="4" />' : ""}
+        ${has("S") ? '<line x1="42" y1="46" x2="58" y2="46" stroke="#fde68a" stroke-width="4" />' : ""}
+        ${has("W") ? '<line x1="24" y1="21" x2="24" y2="33" stroke="#fde68a" stroke-width="4" />' : ""}
+        ${has("E") ? '<line x1="76" y1="21" x2="76" y2="33" stroke="#fde68a" stroke-width="4" />' : ""}
+        <circle cx="50" cy="27" r="3" fill="rgba(255,255,255,0.7)" />
+      </svg>
+    `;
+  };
+
+  const drawRandomRooms = (draftCount, gems) => {
+    const regulars = BP_ROOMS.filter((r) => !r.isRoom46);
+    const shuffled = regulars.slice();
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = tmp;
+    }
+    const hand = shuffled.slice(0, 3);
+    const ante = BP_ROOMS.find((r) => r.isRoom46);
+    if (ante && gems >= ante.cost && (draftCount >= 2 ? Math.random() < 0.65 : Math.random() < 0.25)) {
+      hand[2] = ante;
+    }
+    if (hand.every((r) => r.cost > gems)) {
+      const freeRoom = regulars.find((r) => r.cost === 0 && !hand.includes(r));
+      if (freeRoom) hand[0] = freeRoom;
+    }
+    return hand;
+  };
+
+  register({
+    id: "blueprince",
+    title: "Blue Prince · Mt. Holly Draft",
+    aliases: ["blueprince", "blue prince", "room46", "room 46", "mtholly", "draft"],
+    hint: "Draft random floorplans through Mt. Holly Estate to reach Room 46.",
+    run: () => {
+      const state = {
+        steps: 50,
+        gems: 2,
+        keys: 1,
+        drafted: [],
+        lastPick: null,
+        hand: [],
+      };
+      state.hand = drawRandomRooms(0, state.gems);
+
+      const overlay = mountOverlay("ee-bp-overlay", '<div class="bp-modal" data-bp-root></div>', {
+        label: "Blue Prince Mt. Holly Room Drafter",
+      });
+      const root = overlay.querySelector("[data-bp-root]");
+
+      const renderBp = () => {
+        if (!root) return;
+        const trail = state.drafted.length
+          ? `Drafted (${state.drafted.length}): ${state.drafted.slice(-4).join(" \u2192 ")}`
+          : "Every draft deals 3 random floorplans from Mt. Holly.";
+
+        const bodyHtml = state.lastPick
+          ? `
+            <div class="bp-result">
+              <div class="bp-result-eyebrow">${
+                state.lastPick.isRoom46 ? "\u2605 Room 46 Reached! \u2605" : "Room Drafted onto Blueprint"
+              }</div>
+              <div class="bp-result-name">${state.lastPick.name}</div>
+              <p class="bp-result-desc">${state.lastPick.desc}</p>
+              <button type="button" class="bp-action-btn" data-bp-next>
+                ${state.lastPick.isRoom46 ? "Start New Day" : "Draft Next Door \u2192"}
+              </button>
+            </div>
+          `
+          : `
+            <div class="bp-cards">
+              ${state.hand
+                .map((room) => {
+                  const toneCls = room.tone === "blue" ? "" : `bp-card-${room.tone}`;
+                  const canAfford = state.gems >= room.cost;
+                  const badge = `${room.tone.toUpperCase()} \u00B7 ${
+                    room.cost === 0 ? "FREE" : `${room.cost} GEM${room.cost > 1 ? "S" : ""}`
+                  }`;
+                  return `
+                    <button type="button" class="bp-card ${toneCls}" data-bp-pick="${room.id}" ${
+                      canAfford ? "" : "disabled"
+                    }>
+                      <span class="bp-card-badge">${badge}</span>
+                      ${renderBlueprintSvg(room.doors)}
+                      <span class="bp-card-name">${room.name}</span>
+                      <span class="bp-card-desc">${room.desc}</span>
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          `;
+
+        root.innerHTML = `
+          <div class="bp-head">
+            <div>
+              <div class="bp-eyebrow">Mt. Holly Estate</div>
+              <h3 class="bp-title">Draft a Floorplan</h3>
+            </div>
+            <div class="bp-stats">
+              <span class="bp-stat">Steps: ${state.steps}</span>
+              <span class="bp-stat">Gems: ${state.gems}</span>
+              <span class="bp-stat">Keys: ${state.keys}</span>
+            </div>
+          </div>
+          ${bodyHtml}
+          <div class="bp-foot">
+            <span>${trail}</span>
+            ${
+              state.lastPick
+                ? ""
+                : '<button type="button" class="bp-action-btn" data-bp-reroll>Redraw 3 Rooms</button>'
+            }
+          </div>
+        `;
+
+        root.querySelectorAll("[data-bp-pick]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pick = state.hand.find((r) => r.id === btn.dataset.bpPick);
+            if (!pick || state.gems < pick.cost) return;
+            state.steps = Math.max(0, state.steps - 1 + pick.dSteps);
+            state.gems = Math.max(0, state.gems - pick.cost + pick.dGems);
+            state.keys = Math.max(0, state.keys + pick.dKeys);
+            state.drafted.push(pick.name);
+            state.lastPick = pick;
+            renderBp();
+          });
+        });
+
+        const nextBtn = root.querySelector("[data-bp-next]");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            if (state.lastPick && state.lastPick.isRoom46) {
+              state.steps = 50;
+              state.gems = 2;
+              state.keys = 1;
+              state.drafted = [];
+            }
+            state.lastPick = null;
+            state.hand = drawRandomRooms(state.drafted.length, state.gems);
+            renderBp();
+          });
+        }
+
+        const rerollBtn = root.querySelector("[data-bp-reroll]");
+        if (rerollBtn) {
+          rerollBtn.addEventListener("click", () => {
+            state.hand = drawRandomRooms(state.drafted.length, state.gems);
+            renderBp();
+          });
+        }
+      };
+
+      renderBp();
+    },
+  });
 })();
