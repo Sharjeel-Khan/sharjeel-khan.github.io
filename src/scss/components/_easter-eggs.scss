@@ -676,6 +676,121 @@
   transform: translateY(-1px);
 }
 
+/* ── 5. Portal 2 · Interactive Blue & Orange Portals ─────────────────── */
+@keyframes portal-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+.ee-portal-overlay {
+  background: rgba(8, 12, 18, 0.68);
+  cursor: crosshair;
+  overflow: hidden;
+  user-select: none;
+}
+
+.portal-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.portal-hud-top,
+.portal-hud-bottom {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10055;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(13, 17, 23, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e6edf3;
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 0.74rem;
+  text-align: center;
+  max-width: calc(100vw - 5.5rem);
+  pointer-events: none;
+}
+
+.portal-hud-top {
+  top: 1.15rem;
+}
+
+.portal-hud-bottom {
+  bottom: 1.25rem;
+  color: #9ca3af;
+}
+
+.portal-label-blue {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.portal-label-orange {
+  color: #fb923c;
+  font-weight: 700;
+}
+
+.portal-ring {
+  position: absolute;
+  width: clamp(44px, 6vw, 58px);
+  height: clamp(104px, 16vw, 146px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: left 0.18s ease-out, top 0.18s ease-out;
+  animation: portal-pulse 2.2s ease-in-out infinite;
+}
+
+.portal-blue {
+  border: 4px solid #38bdf8;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(14, 165, 233, 0.25) 0%,
+    rgba(2, 132, 199, 0.82) 68%,
+    rgba(56, 189, 248, 0.96) 100%
+  );
+  box-shadow:
+    0 0 28px #0ea5e9,
+    0 0 60px rgba(14, 165, 233, 0.55),
+    inset 0 0 20px #e0f2fe;
+}
+
+.portal-orange {
+  border: 4px solid #fb923c;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(249, 115, 22, 0.25) 0%,
+    rgba(234, 88, 12, 0.82) 68%,
+    rgba(251, 146, 60, 0.96) 100%
+  );
+  box-shadow:
+    0 0 28px #f97316,
+    0 0 60px rgba(249, 115, 22, 0.55),
+    inset 0 0 20px #ffedd5;
+}
+
+.portal-cube {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-ring {
+    animation: none;
+  }
+}
+
 @media print {
   .ee-overlay,
   .ee-trophy-toast {

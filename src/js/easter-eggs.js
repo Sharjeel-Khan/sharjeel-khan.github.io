@@ -448,4 +448,122 @@
       }
     },
   });
+
+  // ── 5. Portal 2 · Interactive Blue & Orange Portals ───────────────────
+  const COMPANION_CUBE_SVG = `
+    <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+      <rect x="6" y="6" width="52" height="52" rx="8" fill="#cbd5e1" stroke="#475569" stroke-width="3" />
+      <rect x="14" y="14" width="36" height="36" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+      <rect x="4" y="4" width="14" height="14" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+      <rect x="46" y="4" width="14" height="14" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+      <rect x="4" y="46" width="14" height="14" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+      <rect x="46" y="46" width="14" height="14" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+      <circle cx="32" cy="32" r="11" fill="#f1f5f9" stroke="#ec4899" stroke-width="2" />
+      <path d="M32 38 C26 34 25 28 29 27 C31 26.5 32 28.5 32 28.5 C32 28.5 33 26.5 35 27 C39 28 38 34 32 38 Z" fill="#ec4899" />
+    </svg>
+  `;
+
+  register({
+    id: "portal2",
+    title: "Portal 2 · Blue & Orange Portals",
+    aliases: ["portal", "portals", "portal2", "companion", "aperture"],
+    hint: "Now you're thinking with portals!",
+    run: () => {
+      let rafId = null;
+      let nextSide = "blue";
+      const bluePos = { x: 18, y: 50 };
+      const orangePos = { x: 82, y: 50 };
+
+      const overlay = mountOverlay(
+        "ee-portal-overlay",
+        `
+          <div class="portal-hud-top" data-portal-hud>
+            Click or tap anywhere to fire <span class="portal-label-blue">BLUE PORTAL</span> &middot; &ldquo;Now you&rsquo;re thinking with portals!&rdquo;
+          </div>
+          <div class="portal-stage" data-portal-stage>
+            <div class="portal-ring portal-blue" data-portal-blue style="left:18%;top:50%"></div>
+            <div class="portal-ring portal-orange" data-portal-orange style="left:82%;top:50%"></div>
+            <div class="portal-cube" data-portal-cube>${COMPANION_CUBE_SVG}</div>
+          </div>
+          <div class="portal-hud-bottom">Speedy thing goes in, speedy thing comes out.</div>
+        `,
+        {
+          label: "Portal 2 Interactive Portals",
+          closeOnBackdrop: false,
+          onCleanup: () => {
+            if (rafId) cancelAnimationFrame(rafId);
+          },
+        }
+      );
+
+      const stage = overlay.querySelector("[data-portal-stage]");
+      const blueEl = overlay.querySelector("[data-portal-blue]");
+      const orangeEl = overlay.querySelector("[data-portal-orange]");
+      const cubeEl = overlay.querySelector("[data-portal-cube]");
+      const hudEl = overlay.querySelector("[data-portal-hud]");
+      const reducedMotion =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const placeCube = (t) => {
+        if (!stage || !cubeEl) return;
+        const rect = stage.getBoundingClientRect();
+        const bx = (bluePos.x / 100) * rect.width;
+        const by = (bluePos.y / 100) * rect.height;
+        const ox = (orangePos.x / 100) * rect.width;
+        const oy = (orangePos.y / 100) * rect.height;
+        const x = bx + (ox - bx) * t;
+        const y = by + (oy - by) * t;
+        const edgeFade = Math.min(t / 0.14, (1 - t) / 0.14, 1);
+        const scale = 0.6 + 0.45 * edgeFade;
+        const deg = reducedMotion ? 0 : t * 360;
+        cubeEl.style.opacity = String(Math.max(0, Math.min(1, edgeFade)));
+        cubeEl.style.transform = `translate3d(${x - 26}px, ${y - 26}px, 0) rotate(${deg}deg) scale(${scale})`;
+      };
+
+      const startTime = performance.now();
+      const DURATION = 2200;
+      const tick = (now) => {
+        const t = ((now - startTime) % DURATION) / DURATION;
+        placeCube(t);
+        rafId = requestAnimationFrame(tick);
+      };
+
+      if (reducedMotion) {
+        placeCube(0.5);
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (stage) {
+        stage.addEventListener("click", (e) => {
+          const rect = stage.getBoundingClientRect();
+          const px = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+          const py = Math.max(16, Math.min(84, ((e.clientY - rect.top) / rect.height) * 100));
+          if (nextSide === "blue") {
+            bluePos.x = px;
+            bluePos.y = py;
+            if (blueEl) {
+              blueEl.style.left = `${px}%`;
+              blueEl.style.top = `${py}%`;
+            }
+            nextSide = "orange";
+          } else {
+            orangePos.x = px;
+            orangePos.y = py;
+            if (orangeEl) {
+              orangeEl.style.left = `${px}%`;
+              orangeEl.style.top = `${py}%`;
+            }
+            nextSide = "blue";
+          }
+          if (hudEl) {
+            const cls = nextSide === "blue" ? "portal-label-blue" : "portal-label-orange";
+            const label = nextSide === "blue" ? "BLUE PORTAL" : "ORANGE PORTAL";
+            hudEl.innerHTML = `Click or tap anywhere to fire <span class="${cls}">${label}</span> &middot; &ldquo;Now you&rsquo;re thinking with portals!&rdquo;`;
+          }
+          if (reducedMotion) placeCube(0.5);
+        });
+      }
+    },
+  });
 })();
