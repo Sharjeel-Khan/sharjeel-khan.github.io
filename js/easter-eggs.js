@@ -1317,4 +1317,90 @@
       renderPl();
     },
   });
+
+  // ── 14. Halo · MJOLNIR Mark VI Visor HUD ──────────────────────────────
+  const HALO_COMMS = [
+    { who: "CORTANA", line: "Wake me... when you need me." },
+    { who: "MASTER CHIEF", line: "Thought I\u2019d try shooting my way out. Mix things up a little." },
+    { who: "THE ARBITER", line: "Were it so easy." },
+    { who: "MASTER CHIEF", line: "Sir. Finishing this fight." },
+  ];
+  let haloCommIndex = 0;
+
+  register({
+    id: "halo",
+    title: "Halo · MJOLNIR Visor HUD",
+    aliases: ["halo", "117", "spartan", "chief", "cortana", "mjolnir"],
+    hint: "Wake me... when you need me.",
+    run: () => {
+      let shield = 100;
+      const comm = HALO_COMMS[haloCommIndex];
+
+      const overlay = mountOverlay(
+        "ee-halo-overlay",
+        `
+          <div class="halo-hud">
+            <div class="halo-top">
+              <div class="halo-shield-label" data-halo-label>MJOLNIR MK.VI // SHIELDS 100%</div>
+              <div class="halo-shield-track" data-halo-track>
+                <div class="halo-shield-fill" data-halo-fill style="width:100%"></div>
+              </div>
+              <button type="button" class="halo-btn" data-halo-shield>Test Shield Drain</button>
+            </div>
+            <div class="halo-bottom">
+              <div class="halo-radar" aria-hidden="true">
+                <div class="halo-radar-sweep"></div>
+                <div class="halo-radar-ring-1"></div>
+                <div class="halo-radar-ring-2"></div>
+                <span class="halo-blip halo-blip-self"></span>
+                <span class="halo-blip halo-blip-hostile"></span>
+                <span class="halo-blip halo-blip-ally"></span>
+              </div>
+              <div class="halo-comms">
+                <div class="halo-comms-who" data-halo-who>UNSC COMMS // ${comm.who}</div>
+                <p class="halo-comms-line" data-halo-line>&ldquo;${comm.line}&rdquo;</p>
+                <button type="button" class="halo-btn" data-halo-next>Next Transmission &rarr;</button>
+              </div>
+            </div>
+          </div>
+        `,
+        { label: "Halo MJOLNIR Visor HUD" }
+      );
+
+      const labelEl = overlay.querySelector("[data-halo-label]");
+      const trackEl = overlay.querySelector("[data-halo-track]");
+      const fillEl = overlay.querySelector("[data-halo-fill]");
+      const shieldBtn = overlay.querySelector("[data-halo-shield]");
+      const whoEl = overlay.querySelector("[data-halo-who]");
+      const lineEl = overlay.querySelector("[data-halo-line]");
+      const nextBtn = overlay.querySelector("[data-halo-next]");
+
+      if (shieldBtn) {
+        shieldBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          shield = shield > 40 ? 20 : 100;
+          const isLow = shield < 40;
+          if (labelEl) {
+            labelEl.classList.toggle("is-low", isLow);
+            labelEl.textContent = isLow
+              ? "MJOLNIR MK.VI // SHIELDS LOW"
+              : `MJOLNIR MK.VI // SHIELDS ${shield}%`;
+          }
+          if (trackEl) trackEl.classList.toggle("is-low", isLow);
+          if (fillEl) fillEl.style.width = `${shield}%`;
+          shieldBtn.textContent = isLow ? "Recharge Shields" : "Test Shield Drain";
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          haloCommIndex = (haloCommIndex + 1) % HALO_COMMS.length;
+          const next = HALO_COMMS[haloCommIndex];
+          if (whoEl) whoEl.textContent = `UNSC COMMS // ${next.who}`;
+          if (lineEl) lineEl.textContent = `\u201C${next.line}\u201D`;
+        });
+      }
+    },
+  });
 })();
