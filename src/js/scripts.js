@@ -443,6 +443,7 @@ window.addEventListener("DOMContentLoaded", () => {
         return;
       }
       heatmapGrid.innerHTML = "";
+      heatmapGrid.style.setProperty("--oss-weeks", String(weeks.length));
 
       const monthsRow = document.createElement("div");
       monthsRow.className = "oss-heatmap-months";
@@ -473,6 +474,10 @@ window.addEventListener("DOMContentLoaded", () => {
         week.forEach((day) => {
           const cell = document.createElement("span");
           cell.className = `oss-heat-cell heat-${day.level || 0}`;
+          if (day.date) {
+            const weekday = new Date(`${day.date}T00:00:00Z`).getUTCDay();
+            cell.style.gridRowStart = String(weekday + 1);
+          }
           const label = `${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`;
           cell.title = label;
           cell.setAttribute("aria-label", label);
