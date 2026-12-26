@@ -1,0 +1,243 @@
+//
+// Hidden Easter Eggs & Trophies Discovery Styles
+//
+
+.ee-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(3px);
+  animation: ee-fade-in 0.22s ease;
+}
+
+@keyframes ee-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ee-close-btn {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10060;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(13, 17, 23, 0.85);
+  color: #e6edf3;
+  font-size: 1.45rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.ee-close-btn:hover {
+  background: rgba(33, 38, 45, 0.95);
+  transform: scale(1.06);
+}
+
+/* Discovery Toast */
+.ee-trophy-toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 10070;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-left: 3px solid #f59e0b;
+  color: #e6edf3;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  transform: translateY(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  max-width: min(320px, calc(100vw - 2rem));
+}
+
+.ee-trophy-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ee-toast-icon {
+  color: #fbbf24;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.ee-toast-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fbbf24;
+}
+
+.ee-toast-sub {
+  font-size: 0.84rem;
+  color: #e6edf3;
+}
+
+/* Hidden Trophies Modal */
+.ee-trophies-card {
+  width: min(520px, 94vw);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  color: #e6edf3;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+.ee-trophies-head {
+  padding: 1rem 1.25rem;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+}
+
+.ee-trophies-eyebrow {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.ee-trophies-title {
+  font-size: 1.25rem;
+  margin: 0.2rem 0 0;
+  color: #e6edf3;
+}
+
+.ee-trophies-list {
+  overflow-y: auto;
+  padding: 0.5rem 0;
+}
+
+.ee-trophy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid #21262d;
+}
+
+.ee-trophy-row:last-child {
+  border-bottom: none;
+}
+
+.ee-trophy-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ee-trophy-badge {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: #21262d;
+  color: #6e7681;
+  border: 1px solid #30363d;
+}
+
+.ee-trophy-row.is-found .ee-trophy-badge {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.ee-trophy-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e6edf3;
+}
+
+.ee-trophy-row:not(.is-found) .ee-trophy-name {
+  color: #8b949e;
+}
+
+.ee-trophy-hint {
+  font-size: 0.74rem;
+  color: #8b949e;
+}
+
+.ee-trophy-replay {
+  padding: 0.28rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid #6e89d4;
+  background: rgba(110, 137, 212, 0.16);
+  color: #79c0ff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ee-trophy-replay:hover {
+  background: #6e89d4;
+  color: #fff;
+}
+
+.ee-trophy-locked {
+  font-size: 0.72rem;
+  color: #6e7681;
+  flex-shrink: 0;
+}
+
+.ee-trophies-foot {
+  padding: 0.75rem 1.25rem;
+  background: #161b22;
+  border-top: 1px solid #30363d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.74rem;
+  color: #8b949e;
+}
+
+.ee-trophies-done {
+  padding: 0.3rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #21262d;
+  color: #e6edf3;
+  cursor: pointer;
+}
+
+.ee-trophies-done:hover {
+  background: #30363d;
+}
+
+@media print {
+  .ee-overlay,
+  .ee-trophy-toast {
+    display: none !important;
+  }
+}

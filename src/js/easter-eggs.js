@@ -1,0 +1,243 @@
+//
+// Hidden Easter Eggs & Trophies Discovery Tracker
+//
+
+(function () {
+  const STORAGE_KEY = "smkhan_easter_eggs_v1";
+  const registry = [];
+  let activeOverlay = null;
+  let activeCleanup = null;
+  let toastTimer = null;
+
+  const getDiscovered = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(parsed) ? new Set(parsed) : new Set();
+    } catch (_) {
+      return new Set();
+    }
+  };
+
+  const saveDiscovered = (set) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+    } catch (_) {
+      // ignore storage quota errors
+    }
+  };
+
+  const showTrophyToast = (eggTitle, foundCount, totalCount) => {
+    let toast = document.getElementById("ee-trophy-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "ee-trophy-toast";
+      toast.className = "ee-trophy-toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = "";
+    const icon = document.createElement("span");
+    icon.className = "ee-toast-icon";
+    icon.textContent = "★";
+    const textWrap = document.createElement("div");
+    textWrap.className = "ee-toast-text";
+    const top = document.createElement("div");
+    top.className = "ee-toast-title";
+    top.textContent = `Secret Found · ${foundCount} / ${totalCount}`;
+    const sub = document.createElement("div");
+    sub.className = "ee-toast-sub";
+    sub.textContent = eggTitle;
+    textWrap.appendChild(top);
+    textWrap.appendChild(sub);
+    toast.appendChild(icon);
+    toast.appendChild(textWrap);
+
+    toast.classList.add("is-visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("is-visible");
+    }, 3400);
+  };
+
+  const closeActive = () => {
+    if (activeCleanup) {
+      try {
+        activeCleanup();
+      } catch (_) {
+        // ignore cleanup errors
+      }
+      activeCleanup = null;
+    }
+    if (activeOverlay && activeOverlay.parentNode) {
+      activeOverlay.parentNode.removeChild(activeOverlay);
+    }
+    activeOverlay = null;
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && activeOverlay) {
+      e.preventDefault();
+      closeActive();
+    }
+  });
+
+  const mountOverlay = (className, innerHTML, options = {}) => {
+    closeActive();
+    const overlay = document.createElement("div");
+    overlay.className = `ee-overlay ${className || ""}`.trim();
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    if (options.label) overlay.setAttribute("aria-label", options.label);
+    overlay.innerHTML = innerHTML;
+
+    if (!options.noCloseButton) {
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "ee-close-btn";
+      closeBtn.setAttribute("aria-label", "Close");
+      closeBtn.innerHTML = "&times;";
+      closeBtn.addEventListener("click", closeActive);
+      overlay.appendChild(closeBtn);
+    }
+
+    if (options.closeOnBackdrop !== false) {
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closeActive();
+      });
+    }
+
+    document.body.appendChild(overlay);
+    activeOverlay = overlay;
+    if (typeof options.onCleanup === "function") {
+      activeCleanup = options.onCleanup;
+    }
+    return overlay;
+  };
+
+  const discover = (id) => {
+    const egg = registry.find((e) => e.id === id);
+    if (!egg) return;
+    const discovered = getDiscovered();
+    if (!discovered.has(id)) {
+      discovered.add(id);
+      saveDiscovered(discovered);
+      showTrophyToast(egg.title, discovered.size, registry.length);
+    }
+  };
+
+  const register = (egg) => {
+    if (!egg || !egg.id) return;
+    registry.push(egg);
+  };
+
+  const launch = (id) => {
+    const egg = registry.find((e) => e.id === id);
+    if (!egg) return false;
+    discover(id);
+    egg.run();
+    return true;
+  };
+
+  const showTrophies = () => {
+    const discovered = getDiscovered();
+    const total = registry.length;
+    const rowsHtml = registry
+      .map((egg) => {
+        const found = discovered.has(egg.id);
+        return `
+          <div class="ee-trophy-row ${found ? "is-found" : ""}">
+            <div class="ee-trophy-main">
+              <span class="ee-trophy-badge">${found ? "★" : "?"}</span>
+              <div>
+                <div class="ee-trophy-name">${found ? egg.title : "Locked Secret"}</div>
+                <div class="ee-trophy-hint">${found ? `Command: ${egg.aliases[0]}` : egg.hint}</div>
+              </div>
+            </div>
+            ${
+              found
+                ? `<button type="button" class="ee-trophy-replay" data-ee-replay="${egg.id}">Replay</button>`
+                : `<span class="ee-trophy-locked">Locked</span>`
+            }
+          </div>
+        `;
+      })
+      .join("");
+
+    const overlay = mountOverlay(
+      "ee-trophies-overlay",
+      `
+        <div class="ee-trophies-card">
+          <div class="ee-trophies-head">
+            <div>
+              <div class="ee-trophies-eyebrow">Hidden Discovery Tracker</div>
+              <h3 class="ee-trophies-title">Easter Eggs · ${discovered.size} / ${total}</h3>
+            </div>
+          </div>
+          <div class="ee-trophies-list">${rowsHtml || '<div class="ee-trophy-hint">No secrets registered yet.</div>'}</div>
+          <div class="ee-trophies-foot">
+            <span>Type secret commands in <strong>&gt;_ Terminal</strong> to unlock them all.</span>
+            <button type="button" class="ee-trophies-done">Close</button>
+          </div>
+        </div>
+      `,
+      { label: "Hidden Easter Eggs Tracker" }
+    );
+
+    overlay.querySelectorAll("[data-ee-replay]").forEach((btn) => {
+      btn.addEventListener("click", () => launch(btn.dataset.eeReplay));
+    });
+    const doneBtn = overlay.querySelector(".ee-trophies-done");
+    if (doneBtn) doneBtn.addEventListener("click", closeActive);
+  };
+
+  const matchQuery = (query) => {
+    const q = (query || "").trim().toLowerCase();
+    if (!q) return [];
+    const results = [];
+
+    if (
+      "trophies".includes(q) ||
+      "secrets".includes(q) ||
+      "easter eggs".includes(q) ||
+      "achievements".includes(q)
+    ) {
+      const discovered = getDiscovered();
+      results.push({
+        group: "Hidden Secrets",
+        icon: "★",
+        title: `Easter Egg Trophies (${discovered.size} / ${registry.length})`,
+        hint: "Tracker",
+        keywords: "trophies secrets easter eggs achievements",
+        run: showTrophies,
+      });
+    }
+
+    registry.forEach((egg) => {
+      const hay = `${egg.title} ${egg.aliases.join(" ")}`.toLowerCase();
+      if (hay.includes(q) || egg.aliases.some((a) => a === q)) {
+        results.push({
+          group: "Hidden Secrets",
+          icon: "★",
+          title: egg.title,
+          hint: egg.aliases[0],
+          keywords: hay,
+          run: () => launch(egg.id),
+        });
+      }
+    });
+
+    return results;
+  };
+
+  window.EASTER_EGGS = {
+    register,
+    launch,
+    discover,
+    closeActive,
+    mountOverlay,
+    showTrophies,
+    matchQuery,
+    getDiscovered,
+  };
+})();

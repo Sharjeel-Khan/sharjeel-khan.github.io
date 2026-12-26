@@ -1350,7 +1350,17 @@ window.addEventListener("DOMContentLoaded", () => {
     const renderResults = () => {
       const q = (cmdInput ? cmdInput.value : "").trim().toLowerCase();
       const all = buildCommands();
-      currentFiltered = q
+      const secretMatches =
+        q && window.EASTER_EGGS && window.EASTER_EGGS.matchQuery
+          ? window.EASTER_EGGS.matchQuery(q).map((item) => ({
+              ...item,
+              run: () => {
+                closeModal();
+                item.run();
+              },
+            }))
+          : [];
+      const standardMatches = q
         ? all.filter(
             (c) =>
               c.title.toLowerCase().includes(q) ||
@@ -1358,6 +1368,7 @@ window.addEventListener("DOMContentLoaded", () => {
               c.keywords.includes(q)
           )
         : all.slice(0, 14);
+      currentFiltered = q ? [...secretMatches, ...standardMatches] : standardMatches;
 
       activeIdx = Math.min(activeIdx, Math.max(currentFiltered.length - 1, 0));
       cmdResults.innerHTML = "";
