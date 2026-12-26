@@ -1078,7 +1078,26 @@ window.addEventListener("DOMContentLoaded", () => {
       parkTemplate.states.create("hover");
       parkSeries.data = PARKS;
 
+      function styleZoomButton(btn, isDark) {
+        if (!btn) return;
+        btn.background.fill = am4core.color(isDark ? "#21262d" : "#ffffff");
+        btn.background.stroke = am4core.color(isDark ? "#30363d" : "#ced4da");
+        var hoverState = btn.background.states.getKey("hover");
+        if (hoverState) {
+          hoverState.properties.fill = am4core.color(isDark ? "#30363d" : "#e9ecef");
+        }
+        if (btn.label) {
+          btn.label.fill = am4core.color(isDark ? "#e6edf3" : "#343a40");
+        }
+        if (btn.icon) {
+          btn.icon.fill = am4core.color(isDark ? "#e6edf3" : "#343a40");
+        }
+      }
+
       function applyMapTheme(isDark) {
+        styleZoomButton(homeBtn, isDark);
+        styleZoomButton(chart.zoomControl.plusButton, isDark);
+        styleZoomButton(chart.zoomControl.minusButton, isDark);
         if (isDark) {
           chart.background.fill = am4core.color("#161b22");
           chart.background.fillOpacity = 1;

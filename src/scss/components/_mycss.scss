@@ -52,10 +52,6 @@ html.js-ready .reveal.is-visible {
   }
 }
 
-#navbarpicture {
-  height: 50px;
-}
-
 #profile {
   width: clamp(112px, 24vw, 220px);
   height: clamp(112px, 24vw, 220px);
@@ -278,11 +274,6 @@ html.js-ready .reveal.is-visible {
   margin-top: 0.45rem;
   margin-bottom: 0;
   line-height: 1.65;
-}
-.timeline-location {
-  font-size: 0.85rem;
-  color: #878f97;
-  margin-bottom: 0.4rem;
 }
 
 /* Grouped progression roles (Google Senior SWE -> SWE) */
@@ -985,7 +976,6 @@ body.dark-mode .timeline-item::before { background-color: #79c0ff; border-color:
 body.dark-mode .timeline-roles { border-left-color: #30363d; }
 body.dark-mode .timeline-role::before { background-color: #79c0ff; }
 body.dark-mode .timeline-date { color: #79c0ff; }
-body.dark-mode .timeline-location { color: #6e7681; }
 body.dark-mode table { color: #c9d1d9; }
 body.dark-mode a { color: #79c0ff; }
 body.dark-mode a:hover { color: #a5c8ff; }
@@ -993,7 +983,20 @@ body.dark-mode .stats-row { color: #8b949e; }
 body.dark-mode .stat-sep { color: #6e7681; }
 body.dark-mode .update-item { border-color: #30363d; }
 body.dark-mode .update-date { color: #8b949e; }
-body.dark-mode #sideNav { background-color: #161b22 !important; }
+body.dark-mode #sideNav {
+  background-color: #161b22 !important;
+  border-bottom: 1px solid #30363d;
+}
+@media (min-width: 992px) {
+  body.dark-mode #sideNav {
+    border-bottom: none;
+    border-right: 1px solid #30363d;
+  }
+}
+body.dark-mode #sideNav .navbar-brand { color: #e6edf3; }
+body.dark-mode #sideNav .nav-link { color: #8b949e; }
+body.dark-mode #sideNav .nav-link:hover,
+body.dark-mode #sideNav .nav-link.active { color: #e6edf3; }
 
 /* Interactive Compiler Command Palette & Konami Terminal */
 #cmd-palette-overlay {

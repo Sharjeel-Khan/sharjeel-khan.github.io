@@ -1,11 +1,18 @@
 #sideNav {
   padding-left: 1rem;
   padding-right: 1rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
 
   .navbar-nav .nav-item .nav-link {
     font-weight: 800;
     letter-spacing: 0.05rem;
     text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.86);
+
+    &:hover,
+    &.active {
+      color: #fff;
+    }
   }
   .navbar-toggler {
     border-color: rgba(255, 255, 255, 0.35);
@@ -68,6 +75,7 @@
   #sideNav {
     padding-left: 0;
     padding-right: 0;
+    box-shadow: none;
     text-align: center;
     position: fixed;
     top: 0;
