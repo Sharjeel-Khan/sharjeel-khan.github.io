@@ -240,4 +240,55 @@
     matchQuery,
     getDiscovered,
   };
+
+  // ── 1. One Piece WANTED Bounty Poster ──────────────────────────────────
+  register({
+    id: "onepiece",
+    title: "One Piece · WANTED Poster",
+    aliases: ["bounty", "onepiece", "one piece", "wanted", "laughtale"],
+    hint: "A famous manga mentioned in About Me — or ask for a bounty.",
+    run: () => {
+      mountOverlay(
+        "ee-onepiece-overlay",
+        `
+          <div class="op-poster">
+            <div class="op-wanted"><span class="op-stretch">WANTED</span></div>
+            <div class="op-photo-frame">
+              <img class="op-photo" src="assets/img/profile.png" alt="Sharjeel Khan wanted poster portrait" />
+            </div>
+            <div class="op-dead-alive"><span class="op-stretch">DEAD OR ALIVE</span></div>
+            <div class="op-name"><span class="op-stretch">SHARJEEL KHAN</span></div>
+            <div class="op-bounty-row">
+              <svg class="op-berry-svg" viewBox="0 0 26 32" aria-label="Berry">
+                <line x1="9" y1="1" x2="9" y2="31" stroke="#2b1b0e" stroke-width="2.4" />
+                <line x1="15" y1="1" x2="15" y2="31" stroke="#2b1b0e" stroke-width="2.4" />
+                <path d="M6 6 H16 C21 6 22 10 21 13 C20 15 18 16 16 16 C20 16 23 18 23 22 C23 26 20 28 15 28 H6 Z" fill="none" stroke="#2b1b0e" stroke-width="2.6" stroke-linejoin="round" />
+              </svg>
+              <span class="op-bounty op-stretch">3,000,000,000-</span>
+            </div>
+            <div class="op-footer">
+              <div class="op-fineprint">
+                KONO SAKUHIN HA FICTION DETHUNODE JITSUZAISURU JINBUTSU DANTAI SONOTA NO SOSHIKI TO DOITSU NO MEISHOU GA GEKICHU NI TOUJOU SHITATOSHITEMO JITSUZAI NA MONOTOHA ISSAI MUKANKEI DETH.
+              </div>
+              <div class="op-marine"><span class="op-stretch">MARINE</span></div>
+            </div>
+          </div>
+        `,
+        { label: "One Piece Wanted Poster" }
+      );
+    },
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const opTrigger = document.getElementById("ee-trigger-onepiece");
+    if (opTrigger) {
+      opTrigger.addEventListener("click", () => launch("onepiece"));
+      opTrigger.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          launch("onepiece");
+        }
+      });
+    }
+  });
 })();
