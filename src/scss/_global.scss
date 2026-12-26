@@ -1,5 +1,19 @@
 // Global styling for this template
 
+:root {
+  --sidebar-width: 15rem;
+}
+
+@include media-breakpoint-up(xl) {
+  :root {
+    --sidebar-width: #{$sidebar-base-width};
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   padding-top: $navbar-base-height;
   color: $gray-600;
@@ -7,7 +21,7 @@ body {
 @include media-breakpoint-up(lg) {
   body {
     padding-top: 0;
-    padding-left: $sidebar-base-width;
+    padding-left: var(--sidebar-width);
   }
 }
 
@@ -21,7 +35,16 @@ h6 {
 }
 
 h1 {
+  font-size: clamp(2.75rem, 6vw, 5.25rem);
   line-height: 1;
+}
+
+h2 {
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+}
+
+h3 {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
 }
 
 p.lead {
@@ -33,5 +56,5 @@ p.lead {
   font-family: $headings-font-family;
   text-transform: uppercase;
   font-weight: 500;
-  font-size: 1.5rem;
+  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
 }

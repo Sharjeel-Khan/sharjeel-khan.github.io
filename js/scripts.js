@@ -7,6 +7,46 @@
 // Scripts
 //
 
+function fallbackCopyText(text, onSuccess) {
+  var tmp = document.createElement("textarea");
+  tmp.value = text;
+  tmp.setAttribute("readonly", "");
+  tmp.style.position = "fixed";
+  tmp.style.opacity = "0";
+  document.body.appendChild(tmp);
+  tmp.select();
+  try {
+    document.execCommand("copy");
+    if (onSuccess) onSuccess();
+  } finally {
+    document.body.removeChild(tmp);
+  }
+}
+
+window.copyBibTeX = function copyBibTeX(btn) {
+  var item = btn.closest(".pub-item");
+  var ta = item ? item.querySelector(".bibtex-data") : null;
+  if (!ta) return;
+  var text = ta.value.trim();
+  var showCopied = function () {
+    var origHTML = btn.innerHTML;
+    btn.textContent = "Copied!";
+    setTimeout(function () {
+      btn.innerHTML = origHTML;
+    }, 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard
+      .writeText(text)
+      .then(showCopied)
+      .catch(function () {
+        fallbackCopyText(text, showCopied);
+      });
+  } else {
+    fallbackCopyText(text, showCopied);
+  }
+};
+
 window.addEventListener("DOMContentLoaded", (event) => {
   // Activate Bootstrap scrollspy on the main nav element
   const sideNav = document.body.querySelector("#sideNav");
@@ -35,6 +75,127 @@ window.addEventListener("DOMContentLoaded", (event) => {
       });
     });
   }
+
+  // Reading scroll progress bar
+  const progressBar = document.getElementById("scroll-progress");
+  if (progressBar) {
+    let ticking = false;
+    const updateProgress = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio =
+        docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+      progressBar.style.transform = `scaleX(${ratio})`;
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateProgress);
+        ticking = true;
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    updateProgress();
+  }
+
+  // Gentle scroll-reveal transitions
+  const revealEls = Array.from(document.querySelectorAll(".reveal"));
+  const reducedMotion =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (revealEls.length > 0) {
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      revealEls.forEach((el) => el.classList.add("is-visible"));
+    } else {
+      const revealObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -40px 0px", threshold: 0.05 }
+      );
+      revealEls.forEach((el) => revealObserver.observe(el));
+    }
+  }
+
+  // Dark mode toggle (synced desktop + mobile)
+  const darkBtn = document.getElementById("dark-mode-toggle");
+  const mobileDarkBtn = document.getElementById("mobile-dark-toggle");
+  const darkLabel = document.getElementById("dark-mode-label");
+  const navLogo = document.getElementById("nav-logo");
+
+  const applyThemeUI = (isDark) => {
+    document.documentElement.classList.toggle("dark-mode", isDark);
+    document.body.classList.toggle("dark-mode", isDark);
+    document.querySelectorAll(".dark-icon-moon").forEach((el) => {
+      el.classList.toggle("d-none", isDark);
+    });
+    document.querySelectorAll(".dark-icon-sun").forEach((el) => {
+      el.classList.toggle("d-none", !isDark);
+    });
+    if (darkLabel) darkLabel.textContent = isDark ? "Light Mode" : "Dark Mode";
+    if (darkBtn) darkBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    if (mobileDarkBtn) {
+      mobileDarkBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    }
+    if (navLogo) {
+      navLogo.src = isDark ? "assets/img/SK-black.png" : "assets/img/SK.png";
+    }
+  };
+
+  const toggleTheme = () => {
+    const isDark = !document.body.classList.contains("dark-mode");
+    localStorage.setItem("darkMode", isDark ? "on" : "off");
+    applyThemeUI(isDark);
+  };
+
+  applyThemeUI(document.body.classList.contains("dark-mode"));
+  if (darkBtn) darkBtn.addEventListener("click", toggleTheme);
+  if (mobileDarkBtn) mobileDarkBtn.addEventListener("click", toggleTheme);
+
+  if (window.matchMedia) {
+    const colorSchemeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSchemeChange = (e) => {
+      if (localStorage.getItem("darkMode") === null) {
+        applyThemeUI(e.matches);
+      }
+    };
+    if (colorSchemeMedia.addEventListener) {
+      colorSchemeMedia.addEventListener("change", onSchemeChange);
+    }
+  }
+
+  // Show More Updates toggle
+  const showMoreBtn = document.getElementById("show-more-btn");
+  const updateList = document.getElementById("update-list");
+  if (showMoreBtn && updateList) {
+    showMoreBtn.addEventListener("click", () => {
+      const expanded = updateList.classList.toggle("show-all");
+      showMoreBtn.textContent = expanded ? "Show Less" : "Show More Updates";
+      showMoreBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    });
+  }
+
+  // Publication filter
+  const filterBtns = document.querySelectorAll(".btn-filter");
+  const pubItems = document.querySelectorAll(".pub-item");
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filter = btn.dataset.filter;
+      pubItems.forEach((item) => {
+        item.style.display =
+          filter === "all" || item.dataset.category === filter ? "" : "none";
+      });
+    });
+  });
 
   // ── Konami Code Easter Egg ──────────────────────────────────────────────
   (function () {

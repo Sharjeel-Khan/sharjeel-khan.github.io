@@ -72,6 +72,7 @@ html(lang='en')
         // Apply saved or system dark mode before first paint to prevent white flash
         script.
             (function () {
+                document.documentElement.classList.add('js-ready');
                 var pref = localStorage.getItem('darkMode');
                 if (pref === 'on' || (pref === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark-mode');
@@ -87,14 +88,22 @@ html(lang='en')
                 document.body.classList.add('dark-mode');
             }
 
+        #scroll-progress(aria-hidden='true')
+
         // Navigation
         nav#sideNav.navbar.navbar-expand-lg.navbar-dark.bg-primary.fixed-top
             a.navbar-brand.js-scroll-trigger(href='#page-top', aria-label='Sharjeel Khan — back to top')
                 span.d-block.d-lg-none Sharjeel Khan
                 span.d-none.d-lg-block
                     img#nav-logo.img-fluid.img-profile.rounded-circle.mx-auto.mb-2(src='assets/img/SK.png', alt='')
-            button.navbar-toggler(type='button', data-bs-toggle='collapse', data-bs-target='#navbarSupportedContent', aria-controls='navbarSupportedContent', aria-expanded='false', aria-label='Toggle navigation')
-                span.navbar-toggler-icon
+            .mobile-nav-actions.d-flex.d-lg-none.align-items-center.gap-1
+                button#mobile-dark-toggle.mobile-nav-btn(type='button', title='Toggle dark mode', aria-label='Toggle dark mode', aria-pressed='false')
+                    span.dark-icon-moon(aria-hidden='true')
+                        i.fas.fa-moon
+                    span.dark-icon-sun.d-none(aria-hidden='true')
+                        i.fas.fa-sun
+                button.navbar-toggler(type='button', data-bs-toggle='collapse', data-bs-target='#navbarSupportedContent', aria-controls='navbarSupportedContent', aria-expanded='false', aria-label='Toggle navigation')
+                    span.navbar-toggler-icon
             #navbarSupportedContent.collapse.navbar-collapse
                 ul.navbar-nav
                     li.nav-item
@@ -121,21 +130,18 @@ html(lang='en')
             // Home
             section#home.resume-section
                 .resume-section-content
-                    .d-flex.flex-column.flex-md-row.justify-content-between.align-items-start.mb-5
-                        .flex-grow-1
-                            h1.mb-0
-                                | Sharjeel Khan
-                            .subheading.mb-2
-                                | Senior Software Engineer @ Google
-                            .mb-1
-                                | Mountain View, CA
+                    .hero-header.mb-5
+                        .hero-intro
+                            h1.mb-0 Sharjeel Khan
+                            .subheading.mb-2 Senior Software Engineer @ Google
+                            .hero-location.mb-1 Mountain View, CA
                             .stats-row.mb-3
                                 span.stat-item 13 papers
                                 span.stat-sep ·
                                 span.stat-item 25 countries
                                 span.stat-sep ·
                                 span.stat-item 60 cities
-                            .social-icons.mb-4
+                            .social-icons
                                 a.social-icon(href='https://www.linkedin.com/in/sharjeel-khan/', aria-label='LinkedIn')
                                     i.fab.fa-linkedin-in(aria-hidden='true')
                                 a.social-icon(href='https://github.com/Sharjeel-Khan', aria-label='GitHub')
@@ -144,141 +150,198 @@ html(lang='en')
                                     i.ai.ai-google-scholar(aria-hidden='true')
                                 a.social-icon(href='https://dblp.uni-trier.de/pers/hd/k/Khan:Sharjeel', aria-label='DBLP')
                                     i.ai.ai-dblp(aria-hidden='true')
-
-                            h3.mb-3 Recent Updates
-                            ul.update-list
-                                li.update-item
-                                    span.update-date Nov 2026
-                                    span.update-badge.badge-career Career
-                                    | I got promoted to Senior Software Engineer at Google.
-                                li.update-item
-                                    span.update-date Oct 2026
-                                    span.update-badge.badge-talk Talk
-                                    | #[a(href='https://zyedidia.github.io/') Zachary Yedidia] and I gave a quick talk about new updates to Lightweight Fault Isolation and its application in Android at the LLVM Developers' Meeting 2026.
-                                li.update-item
-                                    span.update-date Jul 2026
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, DeckerPlus: Whole Program Attack Surface Reduction via Compiler Analysis and Transformations, got accepted to ACM Transactions on Privacy and Security 2026.
-                                li.update-item
-                                    span.update-date Jun 2026
-                                    span.update-badge.badge-service Service
-                                    | I am on the Program Committee for the LLVM Developers' Meeting 2026.
-                                li.update-item
-                                    span.update-date May 2026
-                                    span.update-badge.badge-blog Post
-                                    | I posted an #[a(href='https://discourse.llvm.org/t/rfc-lightweight-fault-isolation-lfi-target-for-x86-64/90774') RFC] on upstreaming the compiler changes for the Lightweight Fault Isolation Target for x86-64 into LLVM.
-                                li.update-item
-                                    span.update-date Dec 2025
-                                    span.update-badge.badge-service Service
-                                    | I am on the Artifact Evaluation Committee for CC 2026.
-                                li.update-item
-                                    span.update-date Oct 2025
-                                    span.update-badge.badge-talk Talk
-                                    | I gave a lightning talk, _FORTIFY_SOURCE in Android, at the 2025 Workshop on Supporting Memory Safety in LLVM.
-                                li.update-item
-                                    span.update-date Oct 2025
-                                    span.update-badge.badge-talk Talk
-                                    | #[a(href='https://austinjadams.com/') Austin Adams] gave a talk, Leveraging MLIR to Compile a Basis-Oriented Quantum Programming Language, about #[a(href='https://qwerty.cc.gatech.edu/') our Qwerty work] at the LLVM Developers' Meeting 2025.
-                                li.update-item
-                                    span.update-date Sep 2025
-                                    span.update-badge.badge-service Service
-                                    | I am a co-organizer of the #[a(href='https://discourse.llvm.org/t/llvm-bay-area-monthly-meetup-mon-sep-29-25-6pm/88324/1') LLVM Bay Area Monthly Meetup], a monthly gathering for LLVM developers and users in the Bay Area.
-                                li.update-item
-                                    span.update-date Sep 2025
-                                    span.update-badge.badge-blog Post
-                                    span.update-badge.badge-talk Talk
-                                    | I posted an #[a(href='https://discourse.llvm.org/t/rfc-lightweight-fault-isolation-lfi-efficient-native-code-sandboxing-upstream-lfi-target-and-compiler-changes/88380') RFC] on upstreaming Lightweight Fault Isolation into LLVM. #[a(href='https://zyedidia.github.io/') Zachary Yedidia] and Tal Garfinkel also gave a talk on this work at the LLVM Developers' Meeting 2025.
-                                li.update-item
-                                    span.update-date Jul 2025
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, Qwerty: A Basis-Oriented Quantum Programming Language, got accepted to QCE 2025.
-                                li.update-item
-                                    span.update-date Feb 2025
-                                    span.update-badge.badge-service Service
-                                    | I am on the Artifact Evaluation Committee for PLDI 2025.
-                                li.update-item.more-updates
-                                    span.update-date Jan 2025
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, Tackling ML-based Dynamic Mispredictions using Statically Computed Invariants for Attack Surface Reduction, got accepted to ASPLOS 2025.
-                                li.update-item.more-updates
-                                    span.update-date Dec 2024
-                                    span.update-badge.badge-career Career
-                                    | I began my job as a Software Engineer in the Android LLVM Toolchain team at Google.
-                                li.update-item.more-updates
-                                    span.update-date Nov 2024
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, ASDF: A Compiler for Qwerty, a Basis-Oriented Quantum Programming Language, got accepted to CGO 2025.
-                                li.update-item.more-updates
-                                    span.update-date Sep 2024
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, Real-time Digital RF Emulation - II: A Near Memory Custom Accelerator, got accepted to IEEE Transactions on Radar Systems 2024.
-                                li.update-item.more-updates
-                                    span.update-date Sep 2024
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, Real-time Digital RF Emulation - I: The Direct Path Computational Model, got accepted to IEEE Transactions on Radar Systems 2024.
-                                li.update-item.more-updates
-                                    span.update-date May 2024
-                                    span.update-badge.badge-career Career
-                                    | I proposed my thesis "A Framework for Faster Software Verification and Better Compiler Optimizations through Symbiosis" and officially became a PhD candidate.
-                                li.update-item.more-updates
-                                    span.update-date Mar 2024
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, Pythia: Compiler-Guided Defense Against Non-Control Data Attacks, got accepted to ASPLOS 2024.
-                                li.update-item.more-updates
-                                    span.update-date Nov 2023
-                                    span.update-badge.badge-blog Post
-                                    | My Google internship work on Orderfiles in Android was posted as #[a(href='https://android-developers.googleblog.com/2023/11/orderfiles-in-android.html') a blog post] on the Android Developers Blog.
-                                li.update-item.more-updates
-                                    span.update-date Oct 2023
-                                    span.update-badge.badge-talk Talk
-                                    | I gave a lightning talk about validating orderfiles at the LLVM Developers' Meeting 2023.
-                                li.update-item.more-updates
-                                    span.update-date Oct 2023
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, Decker: Attack Surface Reduction via On-demand Code Mapping, got accepted to ASPLOS 2023.
-                                li.update-item.more-updates
-                                    span.update-date Sep 2023
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, Beacons: An End-to-End Compiler Framework for Predicting and Utilizing Dynamic Loop Characteristics, got accepted to OOPSLA 2023.
-                                li.update-item.more-updates
-                                    span.update-date May 2023
-                                    span.update-badge.badge-career Career
-                                    | I began my internship in the Android LLVM Toolchain team at Google.
-                                li.update-item.more-updates
-                                    span.update-date Jan 2023
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, A High Performance Computing Architecture for Real-Time Digital Emulation of RF Interactions, got accepted to RadarConf 2023.
-                                li.update-item.more-updates
-                                    span.update-date Jun 2022
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, Com-CAS: Effective Cache Apportioning under Compiler Guidance, got accepted to PACT 2022.
-                                li.update-item.more-updates
-                                    span.update-date May 2022
-                                    span.update-badge.badge-career Career
-                                    | I began my internship in the Redex team at Meta.
-                                li.update-item.more-updates
-                                    span.update-date Apr 2022
-                                    span.update-badge.badge-research Paper
-                                    | Our paper, VICO: Demand-driven Verification for Improving Compiler Optimizations, got accepted to ICS 2022.
-                                li.update-item.more-updates
-                                    span.update-date Apr 2022
-                                    span.update-badge.badge-career Career
-                                    | I was chosen as President of the School of Computer Science Graduate Student Association.
-
-                            .text-center.mt-3
-                                a.btn.btn-outline-primary#show-more-btn(href="#!") Show More Updates
-
-                        .flex-shrink-0.ms-md-4.mt-3.mt-md-0.profile-photo-wrap
+                        .profile-photo-wrap
                             img.img-fluid.img-profile.rounded-circle#profile(src='assets/img/profile.png', alt='Portrait of Sharjeel Khan')
+
+                    .updates-block.reveal
+                        h3.mb-3 Recent Updates
+                        ul#update-list.update-list
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Nov 2026
+                                    span.update-badges
+                                        span.update-badge.badge-career Career
+                                span.update-text I got promoted to Senior Software Engineer at Google.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Oct 2026
+                                    span.update-badges
+                                        span.update-badge.badge-talk Talk
+                                span.update-text #[a(href='https://zyedidia.github.io/') Zachary Yedidia] and I gave a quick talk about new updates to Lightweight Fault Isolation and its application in Android at the LLVM Developers' Meeting 2026.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Jul 2026
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, DeckerPlus: Whole Program Attack Surface Reduction via Compiler Analysis and Transformations, got accepted to ACM Transactions on Privacy and Security 2026.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Jun 2026
+                                    span.update-badges
+                                        span.update-badge.badge-service Service
+                                span.update-text I am on the Program Committee for the LLVM Developers' Meeting 2026.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date May 2026
+                                    span.update-badges
+                                        span.update-badge.badge-blog Post
+                                span.update-text I posted an #[a(href='https://discourse.llvm.org/t/rfc-lightweight-fault-isolation-lfi-target-for-x86-64/90774') RFC] on upstreaming the compiler changes for the Lightweight Fault Isolation Target for x86-64 into LLVM.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Dec 2025
+                                    span.update-badges
+                                        span.update-badge.badge-service Service
+                                span.update-text I am on the Artifact Evaluation Committee for CC 2026.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Oct 2025
+                                    span.update-badges
+                                        span.update-badge.badge-talk Talk
+                                span.update-text I gave a lightning talk, _FORTIFY_SOURCE in Android, at the 2025 Workshop on Supporting Memory Safety in LLVM.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Oct 2025
+                                    span.update-badges
+                                        span.update-badge.badge-talk Talk
+                                span.update-text #[a(href='https://austinjadams.com/') Austin Adams] gave a talk, Leveraging MLIR to Compile a Basis-Oriented Quantum Programming Language, about #[a(href='https://qwerty.cc.gatech.edu/') our Qwerty work] at the LLVM Developers' Meeting 2025.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Sep 2025
+                                    span.update-badges
+                                        span.update-badge.badge-service Service
+                                span.update-text I am a co-organizer of the #[a(href='https://discourse.llvm.org/t/llvm-bay-area-monthly-meetup-mon-sep-29-25-6pm/88324/1') LLVM Bay Area Monthly Meetup], a monthly gathering for LLVM developers and users in the Bay Area.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Sep 2025
+                                    span.update-badges
+                                        span.update-badge.badge-blog Post
+                                        span.update-badge.badge-talk Talk
+                                span.update-text I posted an #[a(href='https://discourse.llvm.org/t/rfc-lightweight-fault-isolation-lfi-efficient-native-code-sandboxing-upstream-lfi-target-and-compiler-changes/88380') RFC] on upstreaming Lightweight Fault Isolation into LLVM. #[a(href='https://zyedidia.github.io/') Zachary Yedidia] and Tal Garfinkel also gave a talk on this work at the LLVM Developers' Meeting 2025.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Jul 2025
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, Qwerty: A Basis-Oriented Quantum Programming Language, got accepted to QCE 2025.
+                            li.update-item
+                                span.update-meta
+                                    span.update-date Feb 2025
+                                    span.update-badges
+                                        span.update-badge.badge-service Service
+                                span.update-text I am on the Artifact Evaluation Committee for PLDI 2025.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Jan 2025
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, Tackling ML-based Dynamic Mispredictions using Statically Computed Invariants for Attack Surface Reduction, got accepted to ASPLOS 2025.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Dec 2024
+                                    span.update-badges
+                                        span.update-badge.badge-career Career
+                                span.update-text I began my job as a Software Engineer in the Android LLVM Toolchain team at Google.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Nov 2024
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, ASDF: A Compiler for Qwerty, a Basis-Oriented Quantum Programming Language, got accepted to CGO 2025.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Sep 2024
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, Real-time Digital RF Emulation - II: A Near Memory Custom Accelerator, got accepted to IEEE Transactions on Radar Systems 2024.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Sep 2024
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, Real-time Digital RF Emulation - I: The Direct Path Computational Model, got accepted to IEEE Transactions on Radar Systems 2024.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date May 2024
+                                    span.update-badges
+                                        span.update-badge.badge-career Career
+                                span.update-text I proposed my thesis "A Framework for Faster Software Verification and Better Compiler Optimizations through Symbiosis" and officially became a PhD candidate.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Mar 2024
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, Pythia: Compiler-Guided Defense Against Non-Control Data Attacks, got accepted to ASPLOS 2024.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Nov 2023
+                                    span.update-badges
+                                        span.update-badge.badge-blog Post
+                                span.update-text My Google internship work on Orderfiles in Android was posted as #[a(href='https://android-developers.googleblog.com/2023/11/orderfiles-in-android.html') a blog post] on the Android Developers Blog.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Oct 2023
+                                    span.update-badges
+                                        span.update-badge.badge-talk Talk
+                                span.update-text I gave a lightning talk about validating orderfiles at the LLVM Developers' Meeting 2023.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Oct 2023
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, Decker: Attack Surface Reduction via On-demand Code Mapping, got accepted to ASPLOS 2023.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Sep 2023
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, Beacons: An End-to-End Compiler Framework for Predicting and Utilizing Dynamic Loop Characteristics, got accepted to OOPSLA 2023.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date May 2023
+                                    span.update-badges
+                                        span.update-badge.badge-career Career
+                                span.update-text I began my internship in the Android LLVM Toolchain team at Google.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Jan 2023
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, A High Performance Computing Architecture for Real-Time Digital Emulation of RF Interactions, got accepted to RadarConf 2023.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Jun 2022
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, Com-CAS: Effective Cache Apportioning under Compiler Guidance, got accepted to PACT 2022.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date May 2022
+                                    span.update-badges
+                                        span.update-badge.badge-career Career
+                                span.update-text I began my internship in the Redex team at Meta.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Apr 2022
+                                    span.update-badges
+                                        span.update-badge.badge-research Paper
+                                span.update-text Our paper, VICO: Demand-driven Verification for Improving Compiler Optimizations, got accepted to ICS 2022.
+                            li.update-item.more-updates
+                                span.update-meta
+                                    span.update-date Apr 2022
+                                    span.update-badges
+                                        span.update-badge.badge-career Career
+                                span.update-text I was chosen as President of the School of Computer Science Graduate Student Association.
+
+                        .text-center.mt-3
+                            button.btn.btn-outline-primary#show-more-btn(type='button', aria-expanded='false') Show More Updates
             hr.m-0
 
             // About
             section#about.resume-section
-               .resume-section-content
-                    h2.mb-5 About Me                    
-                    
-                    .d-flex.flex-column.flex-md-row.justify-content-between.mb-5
-                        .flex-grow-1
+                .resume-section-content.reveal
+                    h2.mb-4.mb-lg-5 About Me
+                    .d-flex.flex-column.flex-lg-row.justify-content-between.align-items-start.gap-4.gap-lg-5
+                        .flex-grow-1.prose-content
                             p
                                 | I am a Senior Software Engineer at Google on the Android LLVM Toolchain team.
                                 | I help maintain and release the Android LLVM Compiler Toolchain to first-party developers and through the Android NDK.
@@ -294,22 +357,20 @@ html(lang='en')
                                 | I also love to travel — I have visited 25 countries and over 60 cities.
                                 | My most recent trips took me across the United States for the FIFA World Cup 2026.
 
-                            .col-lg-12.text-center.button  
+                            .mt-4.button.cv-cta
                                 a.btn.btn-lg.btn-outline(href='assets/files/CV.pdf')
-                                    i.fa.fa-file-download 
+                                    i.fa.fa-file-download.me-2(aria-hidden='true')
                                     | Download CV
 
-
-
-                        .flex-shrink-0.ms-md-4.mt-4.mt-md-0.about-photo-wrap
+                        .flex-shrink-0.about-photo-wrap
                             img.img-fluid#aboutmepicture(src='assets/img/aboutme.jpg', alt='Sharjeel Khan')
 
             hr.m-0
 
             // Experience
             section#experience.resume-section
-                .resume-section-content
-                    h2.mb-5 Experience
+                .resume-section-content.reveal
+                    h2.mb-4.mb-lg-5 Experience
 
                     .experience-timeline
 
@@ -322,39 +383,35 @@ html(lang='en')
                                 .timeline-role
                                     .timeline-date Dec 2024 – Oct 2026
                                     h4.mb-0 Software Engineer
-                            p
+                            p.prose-content
                                 | Work on the Android LLVM Toolchain team maintaining and releasing the Android LLVM Compiler Toolchain to first-party developers and through the Android NDK. Represent Android in upstream LLVM by landing fixes and features, maintaining Android's libc++ buildbot, and integrating Lightweight Fault Isolation (LFI) into Android alongside upstream LLVM RFCs. Co-organize the LLVM Bay Area Monthly Meetup.
 
                         .timeline-item
                             .timeline-date May 2023 – Aug 2023
                             h4.mb-0 Software Engineering Intern
                             .subheading.text-primary.mb-0 Google
-
-                            p
+                            p.prose-content
                                 | Worked on the Android LLVM Toolchain team on Orderfiles in Android. Work was published as a #[a(href='https://android-developers.googleblog.com/2023/11/orderfiles-in-android.html') blog post] on the Android Developers Blog and presented as a lightning talk at the LLVM Developers' Meeting 2023.
 
                         .timeline-item
                             .timeline-date May 2022 – Aug 2022
                             h4.mb-0 Software Engineering Intern
                             .subheading.text-primary.mb-0 Meta
-
-                            p
+                            p.prose-content
                                 | Worked on the Redex team, an Android bytecode optimizer for improving app performance.
 
                         .timeline-item
                             .timeline-date Aug 2018 – Dec 2024
                             h4.mb-0 Ph.D. in Computer Science
                             .subheading.text-primary.mb-0 Georgia Institute of Technology
-
-                            p
+                            p.prose-content
                                 | Advised by #[a(href='https://www.cc.gatech.edu/people/santosh-pande') Dr. Santosh Pande]. Research at the intersection of programming languages, security, and compilers. Completed dissertation "A Framework for Faster Software Verification and Better Compiler Optimizations through Symbiosis" and published at ASPLOS, OOPSLA, CGO, ACM TOPS, and more.
 
                         .timeline-item
                             .timeline-date May 2017 – July 2018
                             h4.mb-0 Research Assistant
                             .subheading.text-primary.mb-0 Carnegie Mellon University
-
-                            p
+                            p.prose-content
                                 | Worked with #[a(href='https://www.cs.cmu.edu/~iliano/') Dr. Iliano Cervesato] and #[a(href='https://www.gisellereis.com/') Dr. Giselle Reis] on formal methods, logic, and concurrent linear frameworks.
 
                         .timeline-item
@@ -367,8 +424,8 @@ html(lang='en')
 
             // Publications
             section#publications.resume-section
-                .resume-section-content
-                    h2.mb-5 Publications
+                .resume-section-content.reveal
+                    h2.mb-4.mb-lg-5 Publications
 
                     .pub-filter.mb-4
                         button.btn.btn-sm.btn-filter.active(data-filter='all') All
@@ -955,7 +1012,7 @@ html(lang='en')
 
             // Travel
             section#travel.resume-section
-                .resume-section-content
+                .resume-section-content.reveal
                     h2.mb-2 Travel
 
                     #chartdiv
@@ -995,113 +1052,3 @@ html(lang='en')
 
         // Core theme JS
         script(src='js/scripts.js')
-
-        script.
-            document.addEventListener('DOMContentLoaded', function() {
-                const showMoreBtn = document.getElementById('show-more-btn');
-                const hiddenUpdates = document.querySelectorAll('.more-updates');
-
-                // Dark mode toggle
-                const darkBtn = document.getElementById('dark-mode-toggle');
-                const moonIcon = darkBtn.querySelector('.dark-icon-moon');
-                const sunIcon = darkBtn.querySelector('.dark-icon-sun');
-                const darkLabel = document.getElementById('dark-mode-label');
-                const navLogo = document.getElementById('nav-logo');
-                const applyThemeUI = (isDark) => {
-                    document.documentElement.classList.toggle('dark-mode', isDark);
-                    document.body.classList.toggle('dark-mode', isDark);
-                    if (moonIcon) moonIcon.classList.toggle('d-none', isDark);
-                    if (sunIcon) sunIcon.classList.toggle('d-none', !isDark);
-                    if (darkLabel) darkLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
-                    darkBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-                    if (navLogo) navLogo.src = isDark ? 'assets/img/SK-black.png' : 'assets/img/SK.png';
-                };
-                applyThemeUI(document.body.classList.contains('dark-mode'));
-
-                darkBtn.addEventListener('click', () => {
-                    const isDark = !document.body.classList.contains('dark-mode');
-                    localStorage.setItem('darkMode', isDark ? 'on' : 'off');
-                    applyThemeUI(isDark);
-                });
-
-                if (window.matchMedia) {
-                    const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
-                    const onSchemeChange = (e) => {
-                        if (localStorage.getItem('darkMode') === null) {
-                            applyThemeUI(e.matches);
-                        }
-                    };
-                    if (colorSchemeMedia.addEventListener) {
-                        colorSchemeMedia.addEventListener('change', onSchemeChange);
-                    }
-                }
-
-                // Publication filter
-                const filterBtns = document.querySelectorAll('.btn-filter');
-                const pubItems = document.querySelectorAll('.pub-item');
-                filterBtns.forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        filterBtns.forEach(b => b.classList.remove('active'));
-                        btn.classList.add('active');
-                        const filter = btn.dataset.filter;
-                        pubItems.forEach(item => {
-                            item.style.display = (filter === 'all' || item.dataset.category === filter) ? '' : 'none';
-                        });
-                    });
-                });
-
-                showMoreBtn.addEventListener('click', function(event) {
-                event.preventDefault(); // Prevents the link from jumping to the top of the page
-
-                // Toggle the display of each hidden item
-                hiddenUpdates.forEach(item => {
-                    if (item.style.display === 'none' || item.style.display === '') {
-                    item.style.display = 'list-item';
-                    } else {
-                    item.style.display = 'none';
-                    }
-                });
-
-                // Change the button text
-                if (this.innerText === 'Show More Updates') {
-                    this.innerText = 'Show Less';
-                } else {
-                    this.innerText = 'Show More Updates';
-                }
-                });
-            });
-
-            function copyBibTeX(btn) {
-                var item = btn.closest('.pub-item');
-                var ta = item.querySelector('.bibtex-data');
-                if (!ta) return;
-                var text = ta.value.trim();
-                var showCopied = function() {
-                    var origHTML = btn.innerHTML;
-                    btn.textContent = 'Copied!';
-                    setTimeout(function() { btn.innerHTML = origHTML; }, 2000);
-                };
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(showCopied).catch(function() {
-                        fallbackCopy(text, showCopied);
-                    });
-                } else {
-                    fallbackCopy(text, showCopied);
-                }
-            }
-
-            function fallbackCopy(text, onSuccess) {
-                var tmp = document.createElement('textarea');
-                tmp.value = text;
-                tmp.setAttribute('readonly', '');
-                tmp.style.position = 'fixed';
-                tmp.style.opacity = '0';
-                document.body.appendChild(tmp);
-                tmp.select();
-                try {
-                    document.execCommand('copy');
-                    if (onSuccess) onSuccess();
-                } finally {
-                    document.body.removeChild(tmp);
-                }
-            }
