@@ -791,6 +791,92 @@
   }
 }
 
+/* ── 6. Destiny 2 · Floating Ghost Companion ─────────────────────────── */
+@keyframes d2-ghost-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.ee-d2-overlay {
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(22, 54, 84, 0.36) 0%,
+    rgba(7, 10, 16, 0.86) 68%
+  );
+}
+
+.d2-wrap {
+  width: min(440px, 92vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+  text-align: center;
+}
+
+.d2-ghost-svg {
+  width: 108px;
+  height: 108px;
+  animation: d2-ghost-bob 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.55));
+}
+
+.d2-panel {
+  width: 100%;
+  padding: 1.25rem 1.4rem;
+  border-radius: 10px;
+  background: rgba(17, 21, 28, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-top: 3px solid #38bdf8;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+}
+
+.d2-speaker {
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  margin-bottom: 0.55rem;
+}
+
+.d2-line {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: #f1f5f9;
+  margin: 0 0 1rem;
+  min-height: 3rem;
+}
+
+.d2-next-btn {
+  padding: 0.42rem 0.95rem;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.16);
+  color: #bae6fd;
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.d2-next-btn:hover {
+  background: rgba(56, 189, 248, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d2-ghost-svg {
+    animation: none;
+  }
+}
+
 @media print {
   .ee-overlay,
   .ee-trophy-toast {

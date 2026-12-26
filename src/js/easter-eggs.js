@@ -566,4 +566,61 @@
       }
     },
   });
+
+  // ── 6. Destiny 2 · Floating Ghost Companion ───────────────────────────
+  const D2_GHOST_LINES = [
+    "Eyes up, Guardian.",
+    "That wizard came from the Moon.",
+    "Whether we wanted it or not, we've stepped into a war with the Cabal on Mars.",
+    "Don't do that.",
+    "We've woken the Hive!",
+  ];
+  let d2GhostIndex = 0;
+
+  const D2_GHOST_SVG = `
+    <svg class="d2-ghost-svg" viewBox="0 0 100 100" aria-hidden="true">
+      <polygon points="50,4 61,27 50,35 39,27" fill="#f1f5f9" stroke="#475569" stroke-width="2" />
+      <polygon points="50,96 61,73 50,65 39,73" fill="#f1f5f9" stroke="#475569" stroke-width="2" />
+      <polygon points="4,50 27,39 35,50 27,61" fill="#f1f5f9" stroke="#475569" stroke-width="2" />
+      <polygon points="96,50 73,39 65,50 73,61" fill="#f1f5f9" stroke="#475569" stroke-width="2" />
+      <polygon points="18,18 38,28 28,38" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
+      <polygon points="82,18 62,28 72,38" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
+      <polygon points="18,82 38,72 28,62" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
+      <polygon points="82,82 62,72 72,62" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
+      <circle cx="50" cy="50" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5" />
+      <circle cx="50" cy="50" r="9" fill="#38bdf8" />
+      <circle cx="50" cy="50" r="4.5" fill="#e0f2fe" />
+    </svg>
+  `;
+
+  register({
+    id: "destiny2",
+    title: "Destiny 2 · Ghost Companion",
+    aliases: ["ghost", "destiny", "destiny2", "guardian", "little light"],
+    hint: "Eyes up, Guardian.",
+    run: () => {
+      const overlay = mountOverlay(
+        "ee-d2-overlay",
+        `
+          <div class="d2-wrap">
+            ${D2_GHOST_SVG}
+            <div class="d2-panel">
+              <div class="d2-speaker">Ghost // Little Light</div>
+              <p class="d2-line" data-d2-line>&ldquo;${D2_GHOST_LINES[d2GhostIndex]}&rdquo;</p>
+              <button type="button" class="d2-next-btn" data-d2-next>Speak Again &rarr;</button>
+            </div>
+          </div>
+        `,
+        { label: "Destiny 2 Ghost Companion" }
+      );
+      const nextBtn = overlay.querySelector("[data-d2-next]");
+      const lineEl = overlay.querySelector("[data-d2-line]");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          d2GhostIndex = (d2GhostIndex + 1) % D2_GHOST_LINES.length;
+          if (lineEl) lineEl.textContent = `\u201C${D2_GHOST_LINES[d2GhostIndex]}\u201D`;
+        });
+      }
+    },
+  });
 })();
