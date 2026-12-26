@@ -12345,6 +12345,34 @@ p.lead {
   margin-bottom: 0.4rem;
 }
 
+/* Grouped progression roles (Google Senior SWE -> SWE) */
+.timeline-roles {
+  position: relative;
+  padding-left: 1.15rem;
+  margin-bottom: 0.75rem;
+  border-left: 2px solid rgba(110, 137, 212, 0.35);
+}
+
+.timeline-role {
+  position: relative;
+  padding-bottom: 0.65rem;
+}
+
+.timeline-role:last-child {
+  padding-bottom: 0.15rem;
+}
+
+.timeline-role::before {
+  content: "";
+  position: absolute;
+  left: -1.45rem;
+  top: 0.35rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: #6e89d4;
+}
+
 /* Dark Mode */
 html.dark-mode {
   background-color: #0d1117;
@@ -12462,6 +12490,14 @@ body.dark-mode .experience-timeline::before {
 body.dark-mode .timeline-item::before {
   background-color: #79c0ff;
   border-color: #0d1117;
+}
+
+body.dark-mode .timeline-roles {
+  border-left-color: #30363d;
+}
+
+body.dark-mode .timeline-role::before {
+  background-color: #79c0ff;
 }
 
 body.dark-mode .timeline-date {

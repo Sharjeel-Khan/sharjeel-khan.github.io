@@ -5,21 +5,57 @@ html(lang='en')
 
         meta(charset='utf-8')
         meta(name='viewport', content='width=device-width, initial-scale=1, shrink-to-fit=no')
-        meta(name='description', content='Sharjeel Khan — Software Engineer at Google on the Android LLVM Toolchain team. Ph.D. in Computer Science from Georgia Tech. Research in compilers, programming languages, and systems security.')
+        meta(name='description', content='Sharjeel Khan — Senior Software Engineer at Google on the Android LLVM Toolchain team. Ph.D. in Computer Science from Georgia Tech. Research in compilers, programming languages, and systems security.')
         meta(name='author', content='Sharjeel Khan')
+        link(rel='canonical', href='https://www.smkhan.me/')
+        meta(name='theme-color', content='#6e89d4', media='(prefers-color-scheme: light)')
+        meta(name='theme-color', content='#0d1117', media='(prefers-color-scheme: dark)')
 
         // Open Graph / social preview
         meta(property='og:type', content='website')
-        meta(property='og:url', content='https://sharjeel-khan.github.io/')
-        meta(property='og:title', content='Sharjeel Khan')
-        meta(property='og:description', content='Software Engineer at Google · Android LLVM Toolchain · Ph.D. Georgia Tech · Compilers, PL, and Systems Security')
-        meta(property='og:image', content='https://sharjeel-khan.github.io/assets/img/profile.png')
+        meta(property='og:site_name', content='Sharjeel Khan')
+        meta(property='og:url', content='https://www.smkhan.me/')
+        meta(property='og:title', content='Sharjeel Khan — Senior Software Engineer @ Google')
+        meta(property='og:description', content='Senior Software Engineer at Google · Android LLVM Toolchain · Ph.D. Georgia Tech · Compilers, PL, and Systems Security')
+        meta(property='og:image', content='https://www.smkhan.me/assets/img/profile.png')
+        meta(property='og:image:alt', content='Portrait of Sharjeel Khan')
 
         // Twitter Card
         meta(name='twitter:card', content='summary')
-        meta(name='twitter:title', content='Sharjeel Khan')
-        meta(name='twitter:description', content='Software Engineer at Google · Android LLVM Toolchain · Ph.D. Georgia Tech · Compilers, PL, and Systems Security')
-        meta(name='twitter:image', content='https://sharjeel-khan.github.io/assets/img/profile.png')
+        meta(name='twitter:title', content='Sharjeel Khan — Senior Software Engineer @ Google')
+        meta(name='twitter:description', content='Senior Software Engineer at Google · Android LLVM Toolchain · Ph.D. Georgia Tech · Compilers, PL, and Systems Security')
+        meta(name='twitter:image', content='https://www.smkhan.me/assets/img/profile.png')
+
+        // Structured Data (JSON-LD)
+        script(type='application/ld+json').
+            {
+                "@context": "https://schema.org",
+                "@type": "Person",
+                "name": "Sharjeel Khan",
+                "url": "https://www.smkhan.me/",
+                "image": "https://www.smkhan.me/assets/img/profile.png",
+                "jobTitle": "Senior Software Engineer",
+                "worksFor": {
+                    "@type": "Organization",
+                    "name": "Google"
+                },
+                "alumniOf": [
+                    {
+                        "@type": "CollegeOrUniversity",
+                        "name": "Georgia Institute of Technology"
+                    },
+                    {
+                        "@type": "CollegeOrUniversity",
+                        "name": "Carnegie Mellon University"
+                    }
+                ],
+                "sameAs": [
+                    "https://www.linkedin.com/in/sharjeel-khan/",
+                    "https://github.com/Sharjeel-Khan",
+                    "https://scholar.google.com/citations?user=Ww7PDH4AAAAJ&hl=en",
+                    "https://dblp.uni-trier.de/pers/hd/k/Khan:Sharjeel"
+                ]
+            }
 
         title Sharjeel Khan
 
@@ -118,19 +154,19 @@ html(lang='en')
                                 li.update-item
                                     span.update-date Oct 2026
                                     span.update-badge.badge-talk Talk
-                                    | <a href="https://zyedidia.github.io/">Zachary Yedidia</a> and I will be giving a quick talk about new updates to Lightweight Fault Isolation and its application in Android at LLVM Developer's Meeting 2026.
+                                    | #[a(href='https://zyedidia.github.io/') Zachary Yedidia] and I gave a quick talk about new updates to Lightweight Fault Isolation and its application in Android at the LLVM Developers' Meeting 2026.
                                 li.update-item
-                                    span.update-date July 2026
+                                    span.update-date Jul 2026
                                     span.update-badge.badge-research Paper
                                     | Our paper, DeckerPlus: Whole Program Attack Surface Reduction via Compiler Analysis and Transformations, got accepted to ACM Transactions on Privacy and Security 2026.
                                 li.update-item
-                                    span.update-date June 2026
+                                    span.update-date Jun 2026
                                     span.update-badge.badge-service Service
-                                    | I am on the Program Committee for LLVM Developer's Meeting 2026.
+                                    | I am on the Program Committee for the LLVM Developers' Meeting 2026.
                                 li.update-item
                                     span.update-date May 2026
                                     span.update-badge.badge-blog Post
-                                    | I recently posted a <a href="https://discourse.llvm.org/t/rfc-lightweight-fault-isolation-lfi-target-for-x86-64/90774">RFC</a> on upstreaming the compiler changes for the Lightweight Fault Isolation Target for x86-64 into LLVM.
+                                    | I posted an #[a(href='https://discourse.llvm.org/t/rfc-lightweight-fault-isolation-lfi-target-for-x86-64/90774') RFC] on upstreaming the compiler changes for the Lightweight Fault Isolation Target for x86-64 into LLVM.
                                 li.update-item
                                     span.update-date Dec 2025
                                     span.update-badge.badge-service Service
@@ -142,16 +178,16 @@ html(lang='en')
                                 li.update-item
                                     span.update-date Oct 2025
                                     span.update-badge.badge-talk Talk
-                                    | <a href="https://austinjadams.com/">Austin Adams</a> gave a talk, Leveraging MLIR to Compile a Basis-Oriented Quantum Programming Language, about <a href="https://qwerty.cc.gatech.edu/">our Qwerty work</a> at LLVM Developer Meeting 2025.
+                                    | #[a(href='https://austinjadams.com/') Austin Adams] gave a talk, Leveraging MLIR to Compile a Basis-Oriented Quantum Programming Language, about #[a(href='https://qwerty.cc.gatech.edu/') our Qwerty work] at the LLVM Developers' Meeting 2025.
                                 li.update-item
                                     span.update-date Sep 2025
                                     span.update-badge.badge-service Service
-                                    | I am a co-organizer of the <a href="https://discourse.llvm.org/t/llvm-bay-area-monthly-meetup-mon-sep-29-25-6pm/88324/1">LLVM Bay Area Monthly Meetup</a>, a monthly gathering for LLVM developers and users in the Bay Area.
+                                    | I am a co-organizer of the #[a(href='https://discourse.llvm.org/t/llvm-bay-area-monthly-meetup-mon-sep-29-25-6pm/88324/1') LLVM Bay Area Monthly Meetup], a monthly gathering for LLVM developers and users in the Bay Area.
                                 li.update-item
                                     span.update-date Sep 2025
                                     span.update-badge.badge-blog Post
                                     span.update-badge.badge-talk Talk
-                                    | I posted an <a href="https://discourse.llvm.org/t/rfc-lightweight-fault-isolation-lfi-efficient-native-code-sandboxing-upstream-lfi-target-and-compiler-changes/88380">RFC</a> on upstreaming Lightweight Fault Isolation into LLVM. <a href="https://zyedidia.github.io/">Zachary Yedidia</a> and Tal Garfinkel also gave a talk on this work at LLVM Developer Meeting 2025.
+                                    | I posted an #[a(href='https://discourse.llvm.org/t/rfc-lightweight-fault-isolation-lfi-efficient-native-code-sandboxing-upstream-lfi-target-and-compiler-changes/88380') RFC] on upstreaming Lightweight Fault Isolation into LLVM. #[a(href='https://zyedidia.github.io/') Zachary Yedidia] and Tal Garfinkel also gave a talk on this work at the LLVM Developers' Meeting 2025.
                                 li.update-item
                                     span.update-date Jul 2025
                                     span.update-badge.badge-research Paper
@@ -183,7 +219,7 @@ html(lang='en')
                                 li.update-item.more-updates
                                     span.update-date May 2024
                                     span.update-badge.badge-career Career
-                                    | I proposed my thesis "A System for Faster Software Verification and Better Compiler Optimizations through Symbiosis" and officially became a PhD candidate.
+                                    | I proposed my thesis "A Framework for Faster Software Verification and Better Compiler Optimizations through Symbiosis" and officially became a PhD candidate.
                                 li.update-item.more-updates
                                     span.update-date Mar 2024
                                     span.update-badge.badge-research Paper
@@ -191,11 +227,11 @@ html(lang='en')
                                 li.update-item.more-updates
                                     span.update-date Nov 2023
                                     span.update-badge.badge-blog Post
-                                    | My Google internship work on Orderfiles in Android was posted as <a href="https://android-developers.googleblog.com/2023/11/orderfiles-in-android.html">a blog post</a> on Android Developers Blog.
+                                    | My Google internship work on Orderfiles in Android was posted as #[a(href='https://android-developers.googleblog.com/2023/11/orderfiles-in-android.html') a blog post] on the Android Developers Blog.
                                 li.update-item.more-updates
                                     span.update-date Oct 2023
                                     span.update-badge.badge-talk Talk
-                                    | I gave a lightning talk about validating orderfiles at the LLVM Developers Meeting.
+                                    | I gave a lightning talk about validating orderfiles at the LLVM Developers' Meeting 2023.
                                 li.update-item.more-updates
                                     span.update-date Oct 2023
                                     span.update-badge.badge-research Paper
@@ -203,7 +239,7 @@ html(lang='en')
                                 li.update-item.more-updates
                                     span.update-date Sep 2023
                                     span.update-badge.badge-research Paper
-                                    | Our paper, Beacons: A End-to-End Compiler Framework for Predicting and Utilizing Dynamic Loop Characteristics, got accepted to OOPSLA 2023.
+                                    | Our paper, Beacons: An End-to-End Compiler Framework for Predicting and Utilizing Dynamic Loop Characteristics, got accepted to OOPSLA 2023.
                                 li.update-item.more-updates
                                     span.update-date May 2023
                                     span.update-badge.badge-career Career
@@ -213,7 +249,7 @@ html(lang='en')
                                     span.update-badge.badge-research Paper
                                     | Our paper, A High Performance Computing Architecture for Real-Time Digital Emulation of RF Interactions, got accepted to RadarConf 2023.
                                 li.update-item.more-updates
-                                    span.update-date June 2022
+                                    span.update-date Jun 2022
                                     span.update-badge.badge-research Paper
                                     | Our paper, Com-CAS: Effective Cache Apportioning under Compiler Guidance, got accepted to PACT 2022.
                                 li.update-item.more-updates
@@ -223,7 +259,7 @@ html(lang='en')
                                 li.update-item.more-updates
                                     span.update-date Apr 2022
                                     span.update-badge.badge-research Paper
-                                    | Our paper, VICO : Demand-driven Verification for Improving Compiler Optimizations, got accepted to ICS 2022.
+                                    | Our paper, VICO: Demand-driven Verification for Improving Compiler Optimizations, got accepted to ICS 2022.
                                 li.update-item.more-updates
                                     span.update-date Apr 2022
                                     span.update-badge.badge-career Career
@@ -249,9 +285,9 @@ html(lang='en')
                                 | I also contribute upstream to LLVM on behalf of Android, landing fixes and features, and co-organize the LLVM Bay Area Monthly Meetup.
 
                             p
-                                | Previously, I completed my Ph.D. in Computer Science at the Georgia Institute of Technology, advised by <a href="https://www.cc.gatech.edu/people/santosh-pande">Dr. Santosh Pande</a>.
+                                | Previously, I completed my Ph.D. in Computer Science at the Georgia Institute of Technology, advised by #[a(href='https://www.cc.gatech.edu/people/santosh-pande') Dr. Santosh Pande].
                                 | My research spanned the intersection of compilers, programming languages, and systems security.
-                                | Before that, I was a Research Assistant at Carnegie Mellon University with <a href="https://www.cs.cmu.edu/~iliano/">Dr. Iliano Cervesato</a> and <a href="http://www.gisellereis.com/">Dr. Giselle Reis</a>, where I also earned my B.S. in Computer Science.
+                                | Before that, I was a Research Assistant at Carnegie Mellon University with #[a(href='https://www.cs.cmu.edu/~iliano/') Dr. Iliano Cervesato] and #[a(href='https://www.gisellereis.com/') Dr. Giselle Reis], where I also earned my B.S. in Computer Science.
 
                             p
                                 | Outside of work, I enjoy video games (currently Dark Souls Trilogy), TV shows (currently Avatar: Seven Havens), manga (One Piece), and trying new restaurants.
@@ -277,21 +313,17 @@ html(lang='en')
 
                     .experience-timeline
 
-                        .timeline-item
-                            .timeline-date Nov 2026 – Present
-                            h4.mb-0 Senior Software Engineer
-                            .subheading.text-primary.mb-0 Google
-
+                        .timeline-item.timeline-item-grouped
+                            .subheading.text-primary.mb-2 Google
+                            .timeline-roles
+                                .timeline-role
+                                    .timeline-date Nov 2026 – Present
+                                    h4.mb-0 Senior Software Engineer
+                                .timeline-role
+                                    .timeline-date Dec 2024 – Oct 2026
+                                    h4.mb-0 Software Engineer
                             p
-                                | Work on the Android LLVM Toolchain team maintaining and releasing the Android LLVM Compiler Toolchain to first-party developers and through the NDK. Contribute to LLVM upstream on behalf of Android, fixing issues and landing features. Co-organize the LLVM Bay Area Monthly Meetup.
-
-                        .timeline-item
-                            .timeline-date Dec 2024 – Oct 2026
-                            h4.mb-0 Software Engineer
-                            .subheading.text-primary.mb-0 Google
-
-                            p
-                                | Work on the Android LLVM Toolchain team maintaining and releasing the Android LLVM Compiler Toolchain to first-party developers and through the NDK. Contribute to LLVM upstream on behalf of Android, fixing issues and landing features. Co-organize the LLVM Bay Area Monthly Meetup.
+                                | Work on the Android LLVM Toolchain team maintaining and releasing the Android LLVM Compiler Toolchain to first-party developers and through the Android NDK. Represent Android in upstream LLVM by landing fixes and features, maintaining Android's libc++ buildbot, and integrating Lightweight Fault Isolation (LFI) into Android alongside upstream LLVM RFCs. Co-organize the LLVM Bay Area Monthly Meetup.
 
                         .timeline-item
                             .timeline-date May 2023 – Aug 2023
@@ -299,9 +331,7 @@ html(lang='en')
                             .subheading.text-primary.mb-0 Google
 
                             p
-                                | Worked on the Android LLVM Toolchain team on Orderfiles in Android. Work was published as a
-                                a(href='https://android-developers.googleblog.com/2023/11/orderfiles-in-android.html') blog post
-                                |  on the Android Developers Blog and presented as a lightning talk at the LLVM Developers Meeting 2023.
+                                | Worked on the Android LLVM Toolchain team on Orderfiles in Android. Work was published as a #[a(href='https://android-developers.googleblog.com/2023/11/orderfiles-in-android.html') blog post] on the Android Developers Blog and presented as a lightning talk at the LLVM Developers' Meeting 2023.
 
                         .timeline-item
                             .timeline-date May 2022 – Aug 2022
@@ -313,13 +343,11 @@ html(lang='en')
 
                         .timeline-item
                             .timeline-date Aug 2018 – Dec 2024
-                            h4.mb-0 PhD Candidate, Computer Science
+                            h4.mb-0 Ph.D. in Computer Science
                             .subheading.text-primary.mb-0 Georgia Institute of Technology
 
                             p
-                                | Advised by
-                                a(href='https://sites.google.com/site/profsantoshpande/') Dr. Santosh Pande
-                                | . Research at the intersection of programming languages, security, and compilers. Proposed thesis "A System for Faster Software Verification and Better Compiler Optimizations through Symbiosis" in May 2024. Published at ASPLOS, OOPSLA, CGO, and more.
+                                | Advised by #[a(href='https://www.cc.gatech.edu/people/santosh-pande') Dr. Santosh Pande]. Research at the intersection of programming languages, security, and compilers. Completed dissertation "A Framework for Faster Software Verification and Better Compiler Optimizations through Symbiosis" and published at ASPLOS, OOPSLA, CGO, ACM TOPS, and more.
 
                         .timeline-item
                             .timeline-date May 2017 – July 2018
@@ -327,11 +355,7 @@ html(lang='en')
                             .subheading.text-primary.mb-0 Carnegie Mellon University
 
                             p
-                                | Worked with
-                                a(href='https://www.cs.cmu.edu/~iliano/') Dr. Iliano Cervesato
-                                |  and
-                                a(href='http://www.gisellereis.com/') Dr. Giselle Reis
-                                |  on formal methods, logic, and concurrent linear frameworks.
+                                | Worked with #[a(href='https://www.cs.cmu.edu/~iliano/') Dr. Iliano Cervesato] and #[a(href='https://www.gisellereis.com/') Dr. Giselle Reis] on formal methods, logic, and concurrent linear frameworks.
 
                         .timeline-item
                             .timeline-date Aug 2013 – May 2017
@@ -358,9 +382,9 @@ html(lang='en')
                         //- 2026
                         .pub-item(data-category='journal')
                             textarea.bibtex-data(style='display:none').
-                              @article{porter2026deckerplus,
+                              @article{hussar2026deckerplus,
                                 title={DeckerPlus: Whole Program Attack Surface Reduction via Compiler Analysis and Transformations},
-                                author={Porter, Chris and Khan, Sharjeel and Pande, Santosh},
+                                author={Hussar, Alexandra and Khan, Sharjeel and Porter, Chris and Pande, Santosh},
                                 journal={ACM Transactions on Privacy and Security},
                                 year={2026},
                                 publisher={ACM},
@@ -371,7 +395,7 @@ html(lang='en')
                                     .subheading.text-light
                                         | DeckerPlus: Whole Program Attack Surface Reduction via Compiler Analysis and Transformations
                                     .subheading.text-light
-                                        | Chris Porter, <strong>Sharjeel Khan</strong>, and Santosh Pande.
+                                        | Alexandra Hussar, #[strong Sharjeel Khan], Chris Porter, and Santosh Pande.
                                     .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
                                         .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://dl.acm.org/doi/abs/10.1145/3833877')
@@ -612,7 +636,7 @@ html(lang='en')
                             .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
-                                        | Beacons: A End-to-End Compiler Framework for Predicting and Utilizing Dynamic Loop Characteristics
+                                        | Beacons: An End-to-End Compiler Framework for Predicting and Utilizing Dynamic Loop Characteristics
                                     .subheading.text-light
                                         | Girish Mururu*, <strong>Sharjeel Khan*</strong>, Bodhisatwa Chatterjee*, Chao Chen, Chris Porter, Ada Gavrilovska, and Santosh Pande. (* Authors contributed equally )
                                     .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
@@ -684,7 +708,8 @@ html(lang='en')
                                 author={Porter, Chris and Khan, Sharjeel and Pande, Santosh},
                                 booktitle={Proceedings of the 28th ACM International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)},
                                 year={2023},
-                                publisher={ACM}
+                                publisher={ACM},
+                                doi={10.1145/3575693.3575734}
                               }
                             .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
@@ -694,7 +719,7 @@ html(lang='en')
                                         | Chris Porter, <strong>Sharjeel Khan</strong>, and Santosh Pande.
                                     .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
                                         .button.pub
-                                            a.btn.btn-lg.btn-outline(href='https://doi.acm.org?doi=3575693.3575734')
+                                            a.btn.btn-lg.btn-outline(href='https://dl.acm.org/doi/10.1145/3575693.3575734')
                                                 i.fa.fa-file-pdf
                                                 | Paper
                                         .button.pub
@@ -748,7 +773,7 @@ html(lang='en')
                                         | Bodhisatwa Chatterjee, <strong>Sharjeel Khan</strong>, and Santosh Pande.
                                     .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
                                         .button.pub
-                                            a.btn.btn-lg.btn-outline(href='https://doi.acm.org?doi=3559009.3569645')
+                                            a.btn.btn-lg.btn-outline(href='https://dl.acm.org/doi/10.1145/3559009.3569645')
                                                 i.fa.fa-file-pdf
                                                 | Paper
                                         .button.pub
@@ -780,7 +805,7 @@ html(lang='en')
                             .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
-                                        | VICO : Demand-driven Verification for Improving Compiler Optimizations
+                                        | VICO: Demand-driven Verification for Improving Compiler Optimizations
                                     .subheading.text-light
                                         | <strong>Sharjeel Khan</strong>, Bodhisatwa Chatterjee, and Santosh Pande.
                                     .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
