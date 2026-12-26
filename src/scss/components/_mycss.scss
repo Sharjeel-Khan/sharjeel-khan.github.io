@@ -198,12 +198,12 @@ html.js-ready .reveal.is-visible {
 .badge-career   { background-color: #00a36c; }
 .badge-service  { background-color: #d97706; }
 
-.more-updates {
-  display: none;
+.update-list:not(.show-all) .update-item:nth-child(10) {
+  border-bottom: none;
 }
 
-.update-list.show-all .more-updates {
-  display: block;
+.update-list:not(.show-all) .update-item:nth-child(n + 11) {
+  display: none;
 }
 
 @media (min-width: 576px) {
@@ -212,10 +212,6 @@ html.js-ready .reveal.is-visible {
     grid-template-columns: 5.2rem 5.6rem 1fr;
     column-gap: 0.75rem;
     align-items: baseline;
-  }
-
-  .update-list.show-all .more-updates {
-    display: grid;
   }
 
   .update-meta {
@@ -982,7 +978,7 @@ body.dark-mode #sideNav { background-color: #161b22 !important; }
     text-decoration: none !important;
   }
 
-  .more-updates {
+  .update-list:not(.show-all) .update-item:nth-child(n + 11) {
     display: grid !important;
   }
 
