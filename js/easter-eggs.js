@@ -176,7 +176,7 @@
           </div>
           <div class="ee-trophies-list">${rowsHtml || '<div class="ee-trophy-hint">No secrets registered yet.</div>'}</div>
           <div class="ee-trophies-foot">
-            <span>Type secret commands in <strong>&gt;_ Terminal</strong> to unlock them all.</span>
+            <span>Hunt subtle clues tucked around the page, or type commands in <strong>&gt;_ Terminal</strong>.</span>
             <button type="button" class="ee-trophies-done">Close</button>
           </div>
         </div>
@@ -1402,5 +1402,148 @@
         });
       }
     },
+  });
+
+  // ── On-Page Hidden Triggers (Fixed Thematic + Randomized Roamers) ─────
+  const FIXED_PAGE_SPOTS = [
+    {
+      eggId: "expedition33",
+      section: "#home",
+      pos: "ee-spot-right",
+      cls: "ee-spot-e33",
+      label: "Hidden monolith number 33",
+      html: "33",
+    },
+    {
+      eggId: "alanwake",
+      section: "#about",
+      pos: "ee-spot-right",
+      cls: "ee-spot-aw",
+      label: "Hidden light clicker",
+      html: "&#9211;",
+    },
+    {
+      eggId: "control",
+      section: "#experience",
+      pos: "ee-spot-right",
+      cls: "ee-spot-ctrl",
+      label: "Hidden redacted dossier",
+      html: "<span>REDACTED</span>",
+    },
+    {
+      eggId: "aceattorney",
+      section: "#publications",
+      pos: "ee-spot-right",
+      cls: "ee-spot-aa",
+      label: "Hidden courtroom objection",
+      html: "&#9878;!",
+    },
+    {
+      eggId: "halo",
+      section: "#open-source",
+      pos: "ee-spot-right",
+      cls: "ee-spot-halo",
+      label: "Hidden Spartan 117 visor",
+      html: "117",
+    },
+    {
+      eggId: "blueprince",
+      section: "#travel",
+      pos: "ee-spot-right",
+      cls: "ee-spot-bp",
+      label: "Hidden Mt. Holly floorplan",
+      html: '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="2" width="14" height="14" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 1.5"/><line x1="7" y1="2" x2="11" y2="2" stroke="currentColor" stroke-width="2.6"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/></svg>',
+    },
+  ];
+
+  const RANDOM_ROAMERS = [
+    {
+      eggId: "totk",
+      cls: "ee-spot-totk",
+      label: "Hidden Korok leaf",
+      html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 C7 5 5 10 6 15 C7 19 9.5 21 12 22 C14.5 21 17 19 18 15 C19 10 17 5 12 3 Z" stroke="currentColor" stroke-width="1.8"/><circle cx="9.5" cy="11.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="11.5" r="1.2" fill="currentColor"/></svg>',
+    },
+    {
+      eggId: "gow",
+      cls: "ee-spot-gow",
+      label: "Hidden Norse rune",
+      html: "ᛒᛟᚤ",
+    },
+    {
+      eggId: "portal2",
+      cls: "ee-spot-portal",
+      label: "Hidden linked portals",
+      html: '<span class="ee-spot-pdot ee-spot-pdot-blue" aria-hidden="true"></span><span class="ee-spot-pdot ee-spot-pdot-orange" aria-hidden="true"></span>',
+    },
+    {
+      eggId: "destiny2",
+      cls: "ee-spot-d2",
+      label: "Hidden Ghost shell",
+      html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,2 16,8 22,12 16,16 12,22 8,16 2,12 8,8" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>',
+    },
+    {
+      eggId: "persona5",
+      cls: "ee-spot-p5",
+      label: "Hidden calling card seal",
+      html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10 Q12 7 21 10 Q18 17 14 17 Q12 14 10 17 Q6 17 3 10 Z" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="12.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="12.5" r="1.1" fill="currentColor"/></svg>',
+    },
+    {
+      eggId: "hollowknight",
+      cls: "ee-spot-hk",
+      label: "Hidden Hallownest mask",
+      html: '<svg width="15" height="16" viewBox="0 0 24 26" fill="none" aria-hidden="true"><path d="M6 2 C3 6 3 11 6 14 C5 18 6 23 12 24 C18 23 19 18 18 14 C21 11 21 6 18 2 C16 6 14 8 12 8 C10 8 8 6 6 2 Z" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="1.5" fill="currentColor"/><circle cx="15" cy="17" r="1.5" fill="currentColor"/></svg>',
+    },
+    {
+      eggId: "layton",
+      cls: "ee-spot-pl",
+      label: "Hidden Hint Coin",
+      html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">?</text></svg>',
+    },
+  ];
+
+  const ROAMER_SLOTS = [
+    { section: "#home", pos: "ee-spot-left" },
+    { section: "#about", pos: "ee-spot-left" },
+    { section: "#experience", pos: "ee-spot-left" },
+    { section: "#publications", pos: "ee-spot-left" },
+    { section: "#open-source", pos: "ee-spot-left" },
+    { section: "#travel", pos: "ee-spot-left" },
+    { section: "#travel", pos: "ee-spot-center" },
+  ];
+
+  const mountSpot = (sectionSelector, posClass, spot) => {
+    const sec = document.querySelector(sectionSelector);
+    if (!sec) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `ee-spot ${posClass} ${spot.cls}`.trim();
+    btn.setAttribute("aria-label", spot.label);
+    btn.setAttribute("title", "?");
+    btn.dataset.eeSpot = spot.eggId;
+    btn.innerHTML = spot.html;
+    if (getDiscovered().has(spot.eggId)) {
+      btn.classList.add("is-found");
+    }
+    btn.addEventListener("click", () => {
+      launch(spot.eggId);
+      btn.classList.add("is-found");
+    });
+    sec.appendChild(btn);
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    FIXED_PAGE_SPOTS.forEach((spot) => mountSpot(spot.section, spot.pos, spot));
+
+    const slots = ROAMER_SLOTS.slice();
+    for (let i = slots.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = slots[i];
+      slots[i] = slots[j];
+      slots[j] = tmp;
+    }
+    RANDOM_ROAMERS.forEach((spot, idx) => {
+      const slot = slots[idx];
+      if (slot) mountSpot(slot.section, slot.pos, spot);
+    });
   });
 })();
