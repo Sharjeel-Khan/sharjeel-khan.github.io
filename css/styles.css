@@ -14749,13 +14749,15 @@ body.dark-mode #sideNav .nav-link.active {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 0.35rem 0.6rem;
   margin-bottom: 0.75rem;
 }
 
-.p5-space {
-  display: inline-block;
-  width: 0.6rem;
+.p5-word {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
 }
 
 .p5-letter {

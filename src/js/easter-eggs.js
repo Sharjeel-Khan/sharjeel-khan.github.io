@@ -625,32 +625,36 @@
   });
 
   // ── 7. Persona 5 Royal · Phantom Thieves Calling Card ─────────────────
-  const P5_LETTERS = [
-    { ch: "T", cls: "p5-letter-dark", rot: -6 },
-    { ch: "A", cls: "p5-letter-light", rot: 4 },
-    { ch: "K", cls: "p5-letter-dark", rot: -4 },
-    { ch: "E", cls: "p5-letter-light", rot: 5 },
-    { sp: true },
-    { ch: "Y", cls: "p5-letter-dark", rot: -5 },
-    { ch: "O", cls: "p5-letter-light", rot: 6 },
-    { ch: "U", cls: "p5-letter-dark", rot: -3 },
-    { ch: "R", cls: "p5-letter-light", rot: 4 },
-    { sp: true },
-    { ch: "H", cls: "p5-letter-dark", rot: -7 },
-    { ch: "E", cls: "p5-letter-light", rot: 3 },
-    { ch: "A", cls: "p5-letter-dark", rot: -4 },
-    { ch: "R", cls: "p5-letter-light", rot: 6 },
-    { ch: "T", cls: "p5-letter-dark", rot: -5 },
+  const P5_WORDS = [
+    [
+      { ch: "T", cls: "p5-letter-dark", rot: -6 },
+      { ch: "A", cls: "p5-letter-light", rot: 4 },
+      { ch: "K", cls: "p5-letter-dark", rot: -4 },
+      { ch: "E", cls: "p5-letter-light", rot: 5 },
+    ],
+    [
+      { ch: "Y", cls: "p5-letter-dark", rot: -5 },
+      { ch: "O", cls: "p5-letter-light", rot: 6 },
+      { ch: "U", cls: "p5-letter-dark", rot: -3 },
+      { ch: "R", cls: "p5-letter-light", rot: 4 },
+    ],
+    [
+      { ch: "H", cls: "p5-letter-dark", rot: -7 },
+      { ch: "E", cls: "p5-letter-light", rot: 3 },
+      { ch: "A", cls: "p5-letter-dark", rot: -4 },
+      { ch: "R", cls: "p5-letter-light", rot: 6 },
+      { ch: "T", cls: "p5-letter-dark", rot: -5 },
+    ],
   ];
 
   const P5_EMBLEM_SVG = `
     <svg class="p5-emblem" viewBox="0 0 220 185" aria-hidden="true">
-      <!-- Sweeping asymmetrical flaming silhouette (white outer edge + bold black fill) -->
-      <path d="M110 8 C122 26 144 16 146 42 C164 34 182 54 168 74 C194 74 206 96 184 114 C192 132 174 150 152 146 C140 166 118 176 102 162 C82 176 58 164 52 144 C30 144 20 124 34 108 C14 96 24 72 48 72 C36 52 54 32 74 42 C78 18 96 24 110 8 Z"
-        fill="#090909" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" />
-      <!-- Crimson flame accents licking behind the hat -->
-      <path d="M58 68 C48 48 64 36 74 52 C78 30 94 26 98 46 L72 72 Z" fill="#d9001b" />
-      <path d="M162 72 C176 52 162 36 148 50 C148 30 132 24 126 44 L152 74 Z" fill="#d9001b" />
+      <!-- Razor-sharp sweeping flames silhouette -->
+      <path d="M110 8 Q126 30 144 36 Q156 18 166 20 Q160 44 166 56 Q184 44 196 52 Q180 72 178 86 Q198 84 206 96 Q186 110 176 122 Q188 134 180 146 Q160 144 148 152 Q144 168 132 170 Q118 160 110 176 Q102 160 88 170 Q76 168 72 152 Q60 144 40 146 Q32 134 44 122 Q34 110 14 96 Q22 84 42 86 Q40 72 24 52 Q36 44 54 56 Q60 44 54 20 Q64 18 76 36 Q94 30 110 8 Z"
+        fill="#090909" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="miter" />
+      <!-- Sharp crimson inner flame licks -->
+      <path d="M56 76 Q44 52 58 34 Q64 50 74 54 Q76 34 88 26 Q86 48 92 64 Z" fill="#d9001b" />
+      <path d="M164 78 Q176 54 162 34 Q156 50 146 54 Q144 36 134 28 Q134 50 128 66 Z" fill="#d9001b" />
       <!-- Tilted stovepipe top hat -->
       <g transform="rotate(11 110 62)">
         <path d="M74 68 L68 18 Q110 8 152 18 L142 68 Z" fill="#090909" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" />
@@ -664,8 +668,8 @@
       <!-- Sharp mischievous slanted eye slits -->
       <path d="M56 101 L94 107 L72 116 Z" fill="#090909" />
       <path d="M164 101 L126 107 L148 116 Z" fill="#090909" />
-      <!-- Lower phantom flame collar & red grin accent -->
-      <path d="M76 136 Q110 154 144 136 Q128 160 110 154 Q92 160 76 136 Z" fill="#d9001b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+      <!-- Lower crimson grin flame accent -->
+      <path d="M74 136 Q110 156 146 136 Q128 162 110 154 Q92 162 74 136 Z" fill="#d9001b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
     </svg>
   `;
 
@@ -675,10 +679,14 @@
     aliases: ["p5", "p5r", "persona", "callingcard", "phantom", "joker"],
     hint: "Take Your Heart — from the Phantom Thieves.",
     run: () => {
-      const ransomHtml = P5_LETTERS.map((item) =>
-        item.sp
-          ? '<span class="p5-space" aria-hidden="true"></span>'
-          : `<span class="p5-letter ${item.cls}" style="transform:rotate(${item.rot}deg)">${item.ch}</span>`
+      const ransomHtml = P5_WORDS.map(
+        (word) =>
+          `<span class="p5-word">${word
+            .map(
+              (item) =>
+                `<span class="p5-letter ${item.cls}" style="transform:rotate(${item.rot}deg)">${item.ch}</span>`
+            )
+            .join("")}</span>`
       ).join("");
 
       mountOverlay(
