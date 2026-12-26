@@ -1214,4 +1214,107 @@
       );
     },
   });
+
+  // ── 13. Professor Layton · Puzzle No. 042 ─────────────────────────────
+  const PL_HINTS = [
+    "Hint 1: Think about the intervals between the clock chimes, not the chimes themselves.",
+    "Hint 2: Striking 6 times creates 5 equal gaps \u2014 taking 5 seconds total (1 second per gap).",
+    "Hint 3: Striking 12 times creates 11 equal gaps between chimes!",
+  ];
+
+  register({
+    id: "layton",
+    title: "Professor Layton · Puzzle No. 042",
+    aliases: ["layton", "puzzle", "picarat", "picarats", "hintcoin", "gentleman"],
+    hint: "Every puzzle has an answer \u2014 spend Hint Coins wisely.",
+    run: () => {
+      let hintsUsed = 0;
+      let status = null; // null | 'wrong' | 'correct'
+
+      const overlay = mountOverlay("ee-pl-overlay", '<div class="pl-card" data-pl-root></div>', {
+        label: "Professor Layton Puzzle No. 042",
+      });
+      const root = overlay.querySelector("[data-pl-root]");
+
+      const renderPl = () => {
+        if (!root) return;
+        const coinsLeft = 3 - hintsUsed;
+        const bodyHtml =
+          status === "correct"
+            ? `
+              <div class="pl-solved">
+                <div class="pl-solved-eyebrow">Puzzle Solved &middot; +30 Picarats</div>
+                <div class="pl-solved-quote">&ldquo;Every puzzle has an answer!&rdquo;</div>
+                <p class="pl-solved-exp">6 chimes have 5 gaps (1s each), so 12 chimes have 11 gaps = 11 seconds.</p>
+                <button type="button" class="pl-replay-btn" data-pl-reset>Replay Puzzle</button>
+              </div>
+            `
+            : `
+              <p class="pl-prompt">
+                A London clocktower strikes <strong>6</strong> in exactly <strong>5 seconds</strong>.
+                How many seconds does it take to strike <strong>12</strong>?
+              </p>
+              ${
+                hintsUsed > 0
+                  ? `<div class="pl-hints-box">${PL_HINTS.slice(0, hintsUsed)
+                      .map((h) => `<div>&bull; ${h}</div>`)
+                      .join("")}</div>`
+                  : ""
+              }
+              <div class="pl-choices">
+                <button type="button" class="pl-choice-btn" data-pl-ans="10">10 sec</button>
+                <button type="button" class="pl-choice-btn" data-pl-ans="11">11 sec</button>
+                <button type="button" class="pl-choice-btn" data-pl-ans="12">12 sec</button>
+              </div>
+              ${
+                status === "wrong"
+                  ? '<div class="pl-wrong">&ldquo;Not quite, Luke &mdash; try spending a Hint Coin!&rdquo;</div>'
+                  : ""
+              }
+            `;
+
+        root.innerHTML = `
+          <div class="pl-head">
+            <div>
+              <div class="pl-num">Puzzle No. 042</div>
+              <h3 class="pl-title">The Clocktower Chimes</h3>
+            </div>
+            <div class="pl-badges">
+              <span class="pl-picarats">30 Picarats</span>
+              <button type="button" class="pl-hint-btn" data-pl-hint ${
+                coinsLeft === 0 || status === "correct" ? "disabled" : ""
+              }>Hint (${coinsLeft})</button>
+            </div>
+          </div>
+          ${bodyHtml}
+        `;
+
+        const hintBtn = root.querySelector("[data-pl-hint]");
+        if (hintBtn) {
+          hintBtn.addEventListener("click", () => {
+            if (hintsUsed < 3 && status !== "correct") {
+              hintsUsed += 1;
+              renderPl();
+            }
+          });
+        }
+        root.querySelectorAll("[data-pl-ans]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            status = btn.dataset.plAns === "11" ? "correct" : "wrong";
+            renderPl();
+          });
+        });
+        const resetBtn = root.querySelector("[data-pl-reset]");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            hintsUsed = 0;
+            status = null;
+            renderPl();
+          });
+        }
+      };
+
+      renderPl();
+    },
+  });
 })();
