@@ -31,28 +31,33 @@ html(lang='en')
         // Google fonts
         link(href='https://fonts.googleapis.com/css?family=Saira+Extra+Condensed:500,700', rel='stylesheet', type='text/css')
         link(href='https://fonts.googleapis.com/css?family=Muli:400,400i,800,800i', rel='stylesheet', type='text/css')
-        <link rel="stylesheet" href="https://cdn.rawgit.com/jpswalsh/academicons/master/css/academicons.min.css">
+        link(rel='stylesheet', href='https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css')
+
+        // Apply saved or system dark mode before first paint to prevent white flash
+        script.
+            (function () {
+                var pref = localStorage.getItem('darkMode');
+                if (pref === 'on' || (pref === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark-mode');
+                }
+            })();
 
         // Core theme CSS (includes Bootstrap)
         link(href='css/styles.css', rel='stylesheet')
 
-        style.
-            .pub-filter { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; }
-            .btn-filter { padding: 0.3rem 0.9rem; font-size: 0.8rem; border-radius: 20px; cursor: pointer; border: 1px solid #495057; background: transparent; color: #495057; transition: all 0.2s; }
-            .btn-filter:hover { background: #495057; color: #fff; }
-            .btn-filter.active { background: #495057; color: #fff; border-color: #495057; }
-            .pub-badge { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.15rem 0.45rem; border-radius: 3px; background: #6e89d4; color: #fff; display: inline-block; margin-bottom: 0.3rem; }
-            .pub-item + .pub-item { border-top: 1px solid #dee2e6; padding-top: 0.75rem; margin-top: 0.25rem; }
-
     body#page-top
+        script.
+            if (document.documentElement.classList.contains('dark-mode')) {
+                document.body.classList.add('dark-mode');
+            }
 
         // Navigation
         nav#sideNav.navbar.navbar-expand-lg.navbar-dark.bg-primary.fixed-top
-            a.navbar-brand.js-scroll-trigger(href='#page-top')
+            a.navbar-brand.js-scroll-trigger(href='#page-top', aria-label='Sharjeel Khan — back to top')
                 span.d-block.d-lg-none Sharjeel Khan
                 span.d-none.d-lg-block
                     img#nav-logo.img-fluid.img-profile.rounded-circle.mx-auto.mb-2(src='assets/img/SK.png', alt='')
-            button.navbar-toggler(type='button', data-toggle='collapse', data-target='#navbarSupportedContent', aria-controls='navbarSupportedContent', aria-expanded='false', aria-label='Toggle navigation')
+            button.navbar-toggler(type='button', data-bs-toggle='collapse', data-bs-target='#navbarSupportedContent', aria-controls='navbarSupportedContent', aria-expanded='false', aria-label='Toggle navigation')
                 span.navbar-toggler-icon
             #navbarSupportedContent.collapse.navbar-collapse
                 ul.navbar-nav
@@ -67,9 +72,12 @@ html(lang='en')
                     li.nav-item
                         a.nav-link.js-scroll-trigger(href='#travel') Travel
                     li.nav-item
-                        button#dark-mode-toggle.nav-link(type='button', title='Toggle dark mode')
-                            i.fas.fa-moon.me-1
-                            | Dark Mode
+                        button#dark-mode-toggle.nav-link(type='button', title='Toggle dark mode', aria-pressed='false')
+                            span.dark-icon-moon(aria-hidden='true')
+                                i.fas.fa-moon.me-1
+                            span.dark-icon-sun.d-none(aria-hidden='true')
+                                i.fas.fa-sun.me-1
+                            span#dark-mode-label Dark Mode
 
         // Page Content
         .container-fluid.p-0
@@ -92,14 +100,14 @@ html(lang='en')
                                 span.stat-sep ·
                                 span.stat-item 60 cities
                             .social-icons.mb-4
-                                a.social-icon(href='https://www.linkedin.com/in/sharjeel-khan/')
-                                    i.fab.fa-linkedin-in
-                                a.social-icon(href='https://github.com/Sharjeel-Khan')
-                                    i.fab.fa-github
-                                a.social-icon(href='https://scholar.google.com/citations?user=Ww7PDH4AAAAJ&hl=en')
-                                    i.ai.ai-google-scholar
-                                a.social-icon(href='https://dblp.uni-trier.de/pers/hd/k/Khan:Sharjeel')
-                                    i.ai.ai-dblp
+                                a.social-icon(href='https://www.linkedin.com/in/sharjeel-khan/', aria-label='LinkedIn')
+                                    i.fab.fa-linkedin-in(aria-hidden='true')
+                                a.social-icon(href='https://github.com/Sharjeel-Khan', aria-label='GitHub')
+                                    i.fab.fa-github(aria-hidden='true')
+                                a.social-icon(href='https://scholar.google.com/citations?user=Ww7PDH4AAAAJ&hl=en', aria-label='Google Scholar')
+                                    i.ai.ai-google-scholar(aria-hidden='true')
+                                a.social-icon(href='https://dblp.uni-trier.de/pers/hd/k/Khan:Sharjeel', aria-label='DBLP')
+                                    i.ai.ai-dblp(aria-hidden='true')
 
                             h3.mb-3 Recent Updates
                             ul.update-list
@@ -224,8 +232,8 @@ html(lang='en')
                             .text-center.mt-3
                                 a.btn.btn-outline-primary#show-more-btn(href="#!") Show More Updates
 
-                        .flex-shrink-0.ms-md-4.mt-3.mt-md-0
-                            img.img-fluid.img-profile.rounded-circle#profile(src='assets/img/profile.png')
+                        .flex-shrink-0.ms-md-4.mt-3.mt-md-0.profile-photo-wrap
+                            img.img-fluid.img-profile.rounded-circle#profile(src='assets/img/profile.png', alt='Portrait of Sharjeel Khan')
             hr.m-0
 
             // About
@@ -257,8 +265,8 @@ html(lang='en')
 
 
 
-                        .flex-shrink-0
-                            img.img-responsive#aboutmepicture(src='assets/img/aboutme.jpg', alt='')
+                        .flex-shrink-0.ms-md-4.mt-4.mt-md-0.about-photo-wrap
+                            img.img-fluid#aboutmepicture(src='assets/img/aboutme.jpg', alt='Sharjeel Khan')
 
             hr.m-0
 
@@ -358,18 +366,18 @@ html(lang='en')
                                 publisher={ACM},
                                 doi={10.1145/3833877}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | DeckerPlus: Whole Program Attack Surface Reduction via Compiler Analysis and Transformations
                                     .subheading.text-light
                                         | Chris Porter, <strong>Sharjeel Khan</strong>, and Santosh Pande.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://dl.acm.org/doi/abs/10.1145/3833877')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -387,26 +395,26 @@ html(lang='en')
                                 year={2025},
                                 organization={IEEE}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Qwerty: A Basis-Oriented Quantum Programming Language
                                     .subheading.text-light
                                         | Austin J. Adams, <strong>Sharjeel Khan</strong>, Arjun S. Bhamra, Ryan R. Abusaada, Travis S. Humble, Jeffrey S. Young, and Thomas M. Conte.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://ieeexplore.ieee.org/document/11250282')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://github.com/gt-tinker/qwerty')
                                                 i.fa.fa-code
                                                 | Code
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://arxiv.org/abs/2404.12603')
                                                 i.fa.fa-file-pdf
                                                 | Preprint
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -424,22 +432,22 @@ html(lang='en')
                                 publisher={ACM},
                                 doi={10.1145/3676641.3716276}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Tackling ML-based Dynamic Mispredictions using Statically Computed Invariants for Attack Surface Reduction
                                     .subheading.text-light
                                         | Chris Porter*, <strong>Sharjeel Khan*</strong>, Kangqi Ni, and Santosh Pande.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://dl.acm.org/doi/10.1145/3676641.3716276')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://zenodo.org/records/14777049')
                                                 i.fa.fa-code
                                                 | Code
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -457,30 +465,30 @@ html(lang='en')
                                 publisher={ACM},
                                 doi={10.1145/3696443.3708966}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | ASDF: A Compiler for Qwerty, a Basis-Oriented Quantum Programming Language
                                     .subheading.text-light
                                         | Austin J. Adams, <strong>Sharjeel Khan</strong>, Arjun Bhamra, Ryan Abusaada, Anthony M. Cabrera, Cameron Hoechst, Travis S. Humble, Jeffrey S. Young, and Thomas M. Conte.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://dl.acm.org/doi/10.1145/3696443.3708966')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://arxiv.org/pdf/2501.13262')
                                                 i.fa.fa-file-pdf
                                                 | Preprint
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://doi.org/10.5281/zenodo.14080494')
                                                 i.fa.fa-code
                                                 | Code
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://github.com/gt-tinker/qwerty')
                                                 i.fab.fa-github
                                                 | GitHub
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -499,30 +507,30 @@ html(lang='en')
                                 publisher={ACM},
                                 doi={10.1145/3620666.3651343}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Pythia: Compiler-Guided Defense Against Non-Control Data Attacks
                                     .subheading.text-light
                                         | <strong>Sharjeel Khan</strong>, Bodhisatwa Chatterjee, and Santosh Pande.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://dl.acm.org/doi/10.1145/3620666.3651343')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='assets/files/posters/Pythia.pdf')
                                                 i.fa.fa-file-image
                                                 | Poster
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='assets/files/slides/ASPLOS24.pdf')
                                                 i.fa.fa-file-powerpoint
                                                 | Slides
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://youtu.be/eihLepVzWCc?si=cxIrCbpyviz3D4kP')
                                                 i.fa.fa-video
                                                 | Short Talk
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -540,18 +548,18 @@ html(lang='en')
                                 publisher={IEEE},
                                 doi={10.1109/TRS.2024.3454562}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Real-time Digital RF Emulation - II: A Near Memory Custom Accelerator
                                     .subheading.text-light
                                         | Xiangyu Mao*, Mandovi Mukherjee*, Nael Mizanur Rahman*, Coleman DeLude*, Joseph Driscoll*, Sudarshan Sharma, Payman Behnam, Uday Kamal, Jongseok Woo, Daehyun Kim, <strong>Sharjeel Khan</strong>, Jianming Tong, Jamin Seo, Prachi Sinha, Madhavan Swaminathan, Tushar Krishna, Santosh Pande, Justin Romberg, and Saibal Mukhopadhyay.  (* Authors contributed equally )
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://ieeexplore.ieee.org/document/10672547')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -569,18 +577,18 @@ html(lang='en')
                                 publisher={IEEE},
                                 doi={10.1109/TRS.2024.3457394}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Real-time Digital RF Emulation - I: The Direct Path Computational Model
                                     .subheading.text-light
                                         | Coleman DeLude*, Joseph Driscoll*, Mandovi Mukherjee*, Nael Mizanur Rahman*, Xiangyu Mao, Uday Kamal, <strong>Sharjeel Khan</strong>, Hariharan Sivaraman, Eric Huang, Jeffrey McHarg, Madhavan Swaminathan, Santosh Pande, Saibal Mukhopadhyay, and Justin Romberg. (* Authors contributed equally )
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://ieeexplore.ieee.org/document/10674015')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -601,38 +609,38 @@ html(lang='en')
                                 publisher={ACM},
                                 doi={10.1145/3622803}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Beacons: A End-to-End Compiler Framework for Predicting and Utilizing Dynamic Loop Characteristics
                                     .subheading.text-light
                                         | Girish Mururu*, <strong>Sharjeel Khan*</strong>, Bodhisatwa Chatterjee*, Chao Chen, Chris Porter, Ada Gavrilovska, and Santosh Pande. (* Authors contributed equally )
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://dl.acm.org/doi/10.1145/3622803')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://arxiv.org/abs/2103.06647')
                                                 i.fa.fa-file-pdf
                                                 | Preprint
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://doi.org/10.5281/zenodo.8333860')
                                                 i.fa.fa-code
                                                 | Code
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='assets/files/posters/Beacons.pdf')
                                                 i.fa.fa-file-image
                                                 | Poster
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='assets/files/slides/OOPSLA23.pdf')
                                                 i.fa.fa-file-powerpoint
                                                 | Slides
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://www.youtube.com/live/eqpA_yXia7Q?si=zQrr70DKqs0qk9rI&t=11309')
                                                 i.fa.fa-video
                                                 | Conference Talk
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -650,18 +658,18 @@ html(lang='en')
                                 organization={IEEE},
                                 doi={10.1109/RadarConf2351548.2023.10149577}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | A High Performance Computing Architecture for Real-Time Digital Emulation of RF Interactions
                                     .subheading.text-light
                                         | Mandovi Mukherjee, Nael Mizanur Rahman, Coleman DeLude, Joseph Driscoll, Uday Kamal, Jongseok Woo, Jamin Seo, Sudarshan Sharma, Xiangyu Mao, Payman Behnam, <strong>Sharjeel Khan</strong>, Daehyun Kim, Jianming Tong, Prachi Sinha, Santosh Pande, Tushar Krishna, Justin Romberg, Madhavan Swaminathan, and Saibal Mukhopadhyay.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://ieeexplore.ieee.org/document/10149577')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -678,42 +686,42 @@ html(lang='en')
                                 year={2023},
                                 publisher={ACM}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Decker: Attack Surface Reduction via On-demand Code Mapping
                                     .subheading.text-light
                                         | Chris Porter, <strong>Sharjeel Khan</strong>, and Santosh Pande.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://doi.acm.org?doi=3575693.3575734')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://arxiv.org/abs/2110.09557')
                                                 i.fa.fa-file-pdf
                                                 | Preprint
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://doi.org/10.5281/zenodo.7222072')
                                                 i.fa.fa-code
                                                 | Code
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='assets/files/posters/Decker.pdf')
                                                 i.fa.fa-file-image
                                                 | Poster
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='assets/files/slides/ASPLOS23.pdf')
                                                 i.fa.fa-file-powerpoint
                                                 | Slides
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://youtu.be/qZoHw7RUEFA?si=VHDaBzbtYK3LGCdj')
                                                 i.fa.fa-video
                                                 | Conference Talk
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://youtu.be/0wlYse9UDDU?si=x7C59kOzRRFbpgu0')
                                                 i.fa.fa-video
                                                 | Short Talk
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -732,26 +740,26 @@ html(lang='en')
                                 publisher={ACM},
                                 doi={10.1145/3559009.3569645}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Com-CAS: Effective Cache Apportioning under Compiler Guidance
                                     .subheading.text-light
                                         | Bodhisatwa Chatterjee, <strong>Sharjeel Khan</strong>, and Santosh Pande.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://doi.acm.org?doi=3559009.3569645')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://zenodo.org/records/10826781')
                                                 i.fa.fa-code
                                                 | Code
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='assets/files/slides/PACT22.pdf')
                                                 i.fa.fa-file-powerpoint
                                                 | Slides
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -769,22 +777,22 @@ html(lang='en')
                                 publisher={ACM},
                                 doi={10.1145/3524059.3532393}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | VICO : Demand-driven Verification for Improving Compiler Optimizations
                                     .subheading.text-light
                                         | <strong>Sharjeel Khan</strong>, Bodhisatwa Chatterjee, and Santosh Pande.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://dl.acm.org/doi/10.1145/3524059.3532393')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='assets/files/slides/ICS22.pdf')
                                                 i.fa.fa-file-powerpoint
                                                 | Slides
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -801,26 +809,26 @@ html(lang='en')
                                 booktitle={Linearity \& TLLA 2018},
                                 year={2018}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Formalization of Automated Trading Systems in a Concurrent Linear Framework
                                     .subheading.text-light
                                         | Iliano Cervesato, <strong>Sharjeel Khan</strong>, Giselle Reis, and Dragisa Zunic.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://arxiv.org/abs/1904.06844v1')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='assets/files/slides/linearity18.pdf')
                                                 i.fa.fa-file-powerpoint
                                                 | Slides
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://github.com/Sharjeel-Khan/financialCLF')
                                                 i.fa.fa-code
                                                 | Code
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -838,18 +846,18 @@ html(lang='en')
                                 eprint={2412.06994},
                                 archivePrefix={arXiv}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Phaedrus: Exploring Dynamic Application Behavior with Lightweight Generative Models and Large-Language Models
                                     .subheading.text-light
                                         | Bodhisatwa Chatterjee, Neeraj Jadhav, <strong>Sharjeel Khan</strong>, and Santosh Pande.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://arxiv.org/abs/2412.06994')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -866,22 +874,22 @@ html(lang='en')
                                 eprint={2303.12254},
                                 archivePrefix={arXiv}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Practical compilation of fexprs using partial evaluation
                                     .subheading.text-light
                                         | Nathan Braswell, <strong>Sharjeel Khan</strong>, and Santosh Pande.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://arxiv.org/abs/2303.12254')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://github.com/Limvot/kraken')
                                                 i.fa.fa-code
                                                 | Code
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -898,18 +906,18 @@ html(lang='en')
                                 eprint={2003.03850},
                                 archivePrefix={arXiv}
                               }
-                            .d-flex.flex-column.flex-md-row.justify-content-between.mb-3
+                            .d-flex.flex-column.flex-md-row.justify-content-between.gap-md-3.mb-3
                                 .flex-grow-1
                                     .subheading.text-light
                                         | Biscuit: A Compiler Assisted Scheduler for Detecting and Mitigating Cache-Based Side Channel Attacks
                                     .subheading.text-light
                                         | <strong>Sharjeel Khan</strong>, Girish Mururu, and Santosh Pande.
-                                    .d-flex.flex-row.mb3
-                                        .p-2.button.pub
+                                    .d-flex.flex-row.flex-wrap.gap-2.mt-2.mb-3
+                                        .button.pub
                                             a.btn.btn-lg.btn-outline(href='https://arxiv.org/abs/2003.03850')
                                                 i.fa.fa-file-pdf
                                                 | Paper
-                                        .p-2.button.pub
+                                        .button.pub
                                             button.btn.btn-lg.btn-outline.bibtex-btn(type='button' onclick='copyBibTeX(this)')
                                                 i.fa.fa-quote-right
                                                 |  BibTeX
@@ -951,10 +959,9 @@ html(lang='en')
             hr.m-0
 
         // Bootstrap core JS
-        script(src='https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js')
+        script(src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js')
 
         // Third party plugin JS
-        script(src='https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js')
         script(src='https://www.amcharts.com/lib/4/core.js')
         script(src='https://www.amcharts.com/lib/4/maps.js')
         script(src='https://www.amcharts.com/lib/4/geodata/worldLow.js')
@@ -971,25 +978,38 @@ html(lang='en')
 
                 // Dark mode toggle
                 const darkBtn = document.getElementById('dark-mode-toggle');
-                const darkIcon = darkBtn.querySelector('i');
+                const moonIcon = darkBtn.querySelector('.dark-icon-moon');
+                const sunIcon = darkBtn.querySelector('.dark-icon-sun');
+                const darkLabel = document.getElementById('dark-mode-label');
                 const navLogo = document.getElementById('nav-logo');
-                const setLogo = (isDark) => {
+                const applyThemeUI = (isDark) => {
+                    document.documentElement.classList.toggle('dark-mode', isDark);
+                    document.body.classList.toggle('dark-mode', isDark);
+                    if (moonIcon) moonIcon.classList.toggle('d-none', isDark);
+                    if (sunIcon) sunIcon.classList.toggle('d-none', !isDark);
+                    if (darkLabel) darkLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+                    darkBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
                     if (navLogo) navLogo.src = isDark ? 'assets/img/SK-black.png' : 'assets/img/SK.png';
                 };
-                if (localStorage.getItem('darkMode') === 'on') {
-                    document.body.classList.add('dark-mode');
-                    darkIcon.classList.replace('fa-moon', 'fa-sun');
-                    darkBtn.childNodes[darkBtn.childNodes.length - 1].textContent = ' Light Mode';
-                    setLogo(true);
-                }
+                applyThemeUI(document.body.classList.contains('dark-mode'));
+
                 darkBtn.addEventListener('click', () => {
-                    const isDark = document.body.classList.toggle('dark-mode');
-                    darkIcon.classList.toggle('fa-moon', !isDark);
-                    darkIcon.classList.toggle('fa-sun', isDark);
-                    darkBtn.childNodes[darkBtn.childNodes.length - 1].textContent = isDark ? ' Light Mode' : ' Dark Mode';
+                    const isDark = !document.body.classList.contains('dark-mode');
                     localStorage.setItem('darkMode', isDark ? 'on' : 'off');
-                    setLogo(isDark);
+                    applyThemeUI(isDark);
                 });
+
+                if (window.matchMedia) {
+                    const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+                    const onSchemeChange = (e) => {
+                        if (localStorage.getItem('darkMode') === null) {
+                            applyThemeUI(e.matches);
+                        }
+                    };
+                    if (colorSchemeMedia.addEventListener) {
+                        colorSchemeMedia.addEventListener('change', onSchemeChange);
+                    }
+                }
 
                 // Publication filter
                 const filterBtns = document.querySelectorAll('.btn-filter');
@@ -1031,12 +1051,32 @@ html(lang='en')
                 var ta = item.querySelector('.bibtex-data');
                 if (!ta) return;
                 var text = ta.value.trim();
-                navigator.clipboard.writeText(text).then(function() {
+                var showCopied = function() {
                     var origHTML = btn.innerHTML;
                     btn.textContent = 'Copied!';
                     setTimeout(function() { btn.innerHTML = origHTML; }, 2000);
-                }).catch(function() {
-                    ta.select();
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(showCopied).catch(function() {
+                        fallbackCopy(text, showCopied);
+                    });
+                } else {
+                    fallbackCopy(text, showCopied);
+                }
+            }
+
+            function fallbackCopy(text, onSuccess) {
+                var tmp = document.createElement('textarea');
+                tmp.value = text;
+                tmp.setAttribute('readonly', '');
+                tmp.style.position = 'fixed';
+                tmp.style.opacity = '0';
+                document.body.appendChild(tmp);
+                tmp.select();
+                try {
                     document.execCommand('copy');
-                });
+                    if (onSuccess) onSuccess();
+                } finally {
+                    document.body.removeChild(tmp);
+                }
             }
