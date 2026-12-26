@@ -12661,6 +12661,348 @@ html.js-ready .reveal.is-visible {
   margin-right: 0.3rem;
 }
 
+/* Open Source (GitHub activity) */
+.oss-profile-link {
+  display: inline-flex;
+  align-items: center;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #495057;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #ced4da;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.oss-profile-link:hover {
+  border-color: #6e89d4;
+  color: #6e89d4;
+  background: rgba(110, 137, 212, 0.08);
+}
+
+.oss-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.oss-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+  background: #f8f9fa;
+}
+
+.oss-stat-text {
+  min-width: 0;
+}
+
+.oss-stat-value {
+  font-family: "Saira Extra Condensed", sans-serif;
+  font-size: clamp(1.9rem, 3vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1;
+  min-width: 2.4rem;
+  color: #212529;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 576px) {
+  .oss-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .oss-stat-card {
+    display: block;
+    padding: 0.9rem 1rem;
+  }
+  .oss-stat-value {
+    min-width: 0;
+  }
+}
+.oss-stat-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #495057;
+  margin-top: 0.2rem;
+}
+
+.oss-stat-sub {
+  font-size: 0.74rem;
+  color: #6c757d;
+  margin-top: 0.1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oss-heatmap-card {
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+  background: #f8f9fa;
+}
+
+.oss-heatmap-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.oss-heatmap-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #495057;
+}
+
+.oss-heatmap-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: #6c757d;
+}
+
+.oss-heatmap-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.oss-heatmap-grid {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.oss-heatmap-months {
+  display: flex;
+  gap: 3px;
+  font-size: 0.68rem;
+  color: #6c757d;
+  line-height: 1;
+  min-height: 0.8rem;
+}
+
+.oss-heat-month {
+  width: 12px;
+  flex-shrink: 0;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.oss-heatmap-weeks {
+  display: flex;
+  gap: 3px;
+}
+
+.oss-heat-week {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.oss-heat-week:first-child {
+  justify-content: flex-end;
+}
+
+.oss-heat-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.oss-heat-cell.heat-0 {
+  background: #ebedf0;
+}
+
+.oss-heat-cell.heat-1 {
+  background: #c6d4f5;
+}
+
+.oss-heat-cell.heat-2 {
+  background: #93aee8;
+}
+
+.oss-heat-cell.heat-3 {
+  background: #6e89d4;
+}
+
+.oss-heat-cell.heat-4 {
+  background: #4462b8;
+}
+
+.oss-feed-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.oss-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.btn-oss-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.82rem;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid #495057;
+  background: transparent;
+  color: #495057;
+  transition: all 0.2s ease;
+}
+
+.btn-oss-filter:hover,
+.btn-oss-filter.active {
+  background: #495057;
+  color: #fff;
+  border-color: #495057;
+}
+
+.oss-updated {
+  font-size: 0.76rem;
+  color: #6c757d;
+}
+
+.oss-activity-list {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.oss-loading,
+.oss-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.88rem;
+  color: #6c757d;
+}
+
+.oss-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid #dee2e6;
+  transition: background-color 0.15s ease;
+}
+
+.oss-item:last-child {
+  border-bottom: none;
+}
+
+.oss-item:hover {
+  background: rgba(110, 137, 212, 0.07);
+  color: inherit;
+}
+
+@media (min-width: 576px) {
+  .oss-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+.oss-item-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.oss-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.2rem;
+}
+
+.oss-status-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.14rem 0.48rem;
+  border-radius: 3px;
+  color: #fff;
+  line-height: 1.35;
+}
+
+.oss-status-merged {
+  background-color: #8250df;
+}
+
+.oss-status-open {
+  background-color: #1a7f37;
+}
+
+.oss-status-reviewed {
+  background-color: #0969da;
+}
+
+.oss-status-issue {
+  background-color: #bf8700;
+}
+
+.oss-status-commented {
+  background-color: #57606a;
+}
+
+.oss-status-commit {
+  background-color: #6e89d4;
+}
+
+.oss-status-closed {
+  background-color: #cf222e;
+}
+
+.oss-repo {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #6e89d4;
+}
+
+.oss-ref {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.74rem;
+  color: #6c757d;
+}
+
+.oss-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #212529;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.oss-date {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.75rem;
+  color: #6c757d;
+  flex-shrink: 0;
+}
+
 /* Travel section, map, & clickable region chips */
 .travel-stats {
   font-size: 0.9rem;
@@ -12904,15 +13246,92 @@ body.dark-mode .pub-empty {
   color: #8b949e;
 }
 
-body.dark-mode #show-more-btn, body.dark-mode #pub-reset-btn {
+body.dark-mode #show-more-btn, body.dark-mode #pub-reset-btn, body.dark-mode #oss-more-btn {
   color: #79c0ff;
   border-color: #79c0ff;
 }
 
-body.dark-mode #show-more-btn:hover, body.dark-mode #pub-reset-btn:hover {
+body.dark-mode #show-more-btn:hover, body.dark-mode #pub-reset-btn:hover, body.dark-mode #oss-more-btn:hover {
   background-color: #6e89d4;
   border-color: #6e89d4;
   color: #fff;
+}
+
+body.dark-mode .oss-profile-link {
+  border-color: #30363d;
+  color: #c9d1d9;
+  background: #161b22;
+}
+
+body.dark-mode .oss-profile-link:hover {
+  border-color: #79c0ff;
+  color: #79c0ff;
+  background: #21262d;
+}
+
+body.dark-mode .oss-stat-card, body.dark-mode .oss-heatmap-card {
+  background: #161b22;
+  border-color: #30363d;
+}
+
+body.dark-mode .oss-stat-value, body.dark-mode .oss-title {
+  color: #e6edf3;
+}
+
+body.dark-mode .oss-stat-label, body.dark-mode .oss-heatmap-title {
+  color: #c9d1d9;
+}
+
+body.dark-mode .oss-stat-sub, body.dark-mode .oss-heatmap-legend, body.dark-mode .oss-heatmap-months, body.dark-mode .oss-updated, body.dark-mode .oss-ref, body.dark-mode .oss-date, body.dark-mode .oss-loading, body.dark-mode .oss-empty {
+  color: #8b949e;
+}
+
+body.dark-mode .oss-heat-cell.heat-0 {
+  background: #21262d;
+}
+
+body.dark-mode .oss-heat-cell.heat-1 {
+  background: #0e4429;
+}
+
+body.dark-mode .oss-heat-cell.heat-2 {
+  background: #006d32;
+}
+
+body.dark-mode .oss-heat-cell.heat-3 {
+  background: #26a641;
+}
+
+body.dark-mode .oss-heat-cell.heat-4 {
+  background: #39d353;
+}
+
+body.dark-mode .btn-oss-filter {
+  border-color: #8b949e;
+  color: #8b949e;
+}
+
+body.dark-mode .btn-oss-filter:hover, body.dark-mode .btn-oss-filter.active {
+  background: #21262d;
+  color: #e6edf3;
+  border-color: #c9d1d9;
+}
+
+body.dark-mode .oss-activity-list {
+  background: #161b22;
+  border-color: #30363d;
+}
+
+body.dark-mode .oss-item {
+  border-color: #30363d;
+}
+
+body.dark-mode .oss-item:hover {
+  background: #21262d;
+}
+
+body.dark-mode .oss-repo {
+  color: #79c0ff;
 }
 
 body.dark-mode #aboutmepicture {
@@ -13360,6 +13779,9 @@ body.dark-mode #sideNav {
   #scroll-progress,
   #cmd-palette-overlay,
   .pub-controls,
+  .oss-feed-header,
+  .oss-heatmap-card,
+  #oss-more-btn,
   #show-more-btn,
   .cv-cta,
   .pub,

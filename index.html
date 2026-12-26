@@ -92,6 +92,7 @@
                     <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#about">About</a></li>
                     <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#experience">Experience</a></li>
                     <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#publications">Publications</a></li>
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#open-source">Open Source</a></li>
                     <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#travel">Travel</a></li>
                     <li class="nav-item">
                         <button class="nav-link" id="dark-mode-toggle" type="button" title="Toggle dark mode" aria-pressed="false">
@@ -918,6 +919,54 @@
                         <p class="mb-2">No publications match your search.</p>
                         <button class="btn btn-sm btn-outline-primary" id="pub-reset-btn" type="button">Reset filters</button>
                     </div>
+                </div>
+            </section>
+            <hr class="m-0" />
+            <!-- Open Source-->
+            <section class="resume-section" id="open-source">
+                <div class="resume-section-content reveal">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-baseline gap-2 mb-4">
+                        <h2 class="mb-0">Open Source</h2>
+                        <a class="oss-profile-link" href="https://github.com/Sharjeel-Khan" target="_blank" rel="noopener noreferrer"><i class="fab fa-github me-1" aria-hidden="true"></i>@Sharjeel-Khan</a>
+                    </div>
+                    <div class="oss-stats-grid mb-4" id="oss-stats">
+                        <div class="oss-stat-card">
+                            <div class="oss-stat-value" id="oss-stat-prs">—</div>
+                            <div class="oss-stat-text">
+                                <div class="oss-stat-label">Pull Requests</div>
+                                <div class="oss-stat-sub" id="oss-stat-prs-sub">GitHub</div>
+                            </div>
+                        </div>
+                        <div class="oss-stat-card">
+                            <div class="oss-stat-value" id="oss-stat-reviews">—</div>
+                            <div class="oss-stat-text">
+                                <div class="oss-stat-label">Code Reviews</div>
+                                <div class="oss-stat-sub" id="oss-stat-reviews-sub">GitHub</div>
+                            </div>
+                        </div>
+                        <div class="oss-stat-card">
+                            <div class="oss-stat-value" id="oss-stat-repos">—</div>
+                            <div class="oss-stat-text">
+                                <div class="oss-stat-label">Public Repos</div>
+                                <div class="oss-stat-sub">github.com/Sharjeel-Khan</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="oss-heatmap-card mb-4 d-none" id="oss-heatmap-card">
+                        <div class="oss-heatmap-header">
+                            <span class="oss-heatmap-title" id="oss-heatmap-title">Contribution Activity</span>
+                            <div class="oss-heatmap-legend" aria-hidden="true"><span>Less</span><span class="oss-heat-cell heat-0"></span><span class="oss-heat-cell heat-1"></span><span class="oss-heat-cell heat-2"></span><span class="oss-heat-cell heat-3"></span><span class="oss-heat-cell heat-4"></span><span>More</span></div>
+                        </div>
+                        <div class="oss-heatmap-scroll"><div class="oss-heatmap-grid" id="oss-heatmap-grid"></div></div>
+                    </div>
+                    <div class="oss-feed-header mb-3">
+                        <div class="oss-filter" role="group" aria-label="Filter GitHub activity">
+                            <button class="btn btn-sm btn-oss-filter active" type="button" data-oss-filter="all">All<span class="filter-count"></span></button><button class="btn btn-sm btn-oss-filter" type="button" data-oss-filter="pr">Pull Requests<span class="filter-count"></span></button><button class="btn btn-sm btn-oss-filter" type="button" data-oss-filter="review">Code Reviews<span class="filter-count"></span></button><button class="btn btn-sm btn-oss-filter" type="button" data-oss-filter="issue">Issues<span class="filter-count"></span></button>
+                        </div>
+                        <div class="oss-updated" id="oss-updated"></div>
+                    </div>
+                    <div class="oss-activity-list" id="oss-activity-list" aria-live="polite"><div class="oss-loading">Loading recent GitHub activity…</div></div>
+                    <div class="text-center mt-3"><button class="btn btn-outline-primary d-none" id="oss-more-btn" type="button" aria-expanded="false">Show More Activity</button></div>
                 </div>
             </section>
             <hr class="m-0" />

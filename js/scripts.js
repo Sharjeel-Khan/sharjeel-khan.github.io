@@ -311,6 +311,332 @@ window.addEventListener("DOMContentLoaded", () => {
 
   applyPubFilters();
 
+  // ── 5b. Open Source (GitHub Activity, Stats & Heatmap) ─────────────────
+  (function () {
+    const listEl = document.getElementById("oss-activity-list");
+    if (!listEl) return;
+
+    const filterBtns = Array.from(document.querySelectorAll(".btn-oss-filter"));
+    const moreBtn = document.getElementById("oss-more-btn");
+    const updatedEl = document.getElementById("oss-updated");
+    const heatmapCard = document.getElementById("oss-heatmap-card");
+    const heatmapGrid = document.getElementById("oss-heatmap-grid");
+    const heatmapTitle = document.getElementById("oss-heatmap-title");
+
+    const INITIAL_LIMIT = 8;
+    let allActivity = [];
+    let activeFilter = "all";
+    let showAll = false;
+
+    const formatRelativeDate = (iso) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      const diffMs = Date.now() - d.getTime();
+      const diffDays = Math.floor(diffMs / 86400000);
+      if (diffDays <= 0) return "Today";
+      if (diffDays === 1) return "1d ago";
+      if (diffDays < 14) return `${diffDays}d ago`;
+      if (diffDays < 60) return `${Math.floor(diffDays / 7)}w ago`;
+      return d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    };
+
+    const statusClass = (status) => {
+      const s = (status || "").toLowerCase();
+      if (s === "merged") return "oss-status-merged";
+      if (s === "open") return "oss-status-open";
+      if (s === "reviewed") return "oss-status-reviewed";
+      if (s === "issue") return "oss-status-issue";
+      if (s === "commented") return "oss-status-commented";
+      if (s === "closed") return "oss-status-closed";
+      return "oss-status-commit";
+    };
+
+    const updateFilterCounts = () => {
+      filterBtns.forEach((btn) => {
+        const key = btn.dataset.ossFilter;
+        const count =
+          key === "all"
+            ? allActivity.length
+            : allActivity.filter((i) => i.kind === key).length;
+        const span = btn.querySelector(".filter-count");
+        if (span) span.textContent = `(${count})`;
+      });
+    };
+
+    const renderList = () => {
+      const filtered =
+        activeFilter === "all"
+          ? allActivity
+          : allActivity.filter((item) => item.kind === activeFilter);
+
+      listEl.innerHTML = "";
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "oss-empty";
+        empty.textContent = "No recent items in this category.";
+        listEl.appendChild(empty);
+        if (moreBtn) moreBtn.classList.add("d-none");
+        return;
+      }
+
+      const visible = showAll ? filtered : filtered.slice(0, INITIAL_LIMIT);
+      visible.forEach((item) => {
+        const a = document.createElement("a");
+        a.className = "oss-item";
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+
+        const main = document.createElement("div");
+        main.className = "oss-item-main";
+
+        const meta = document.createElement("div");
+        meta.className = "oss-item-meta";
+
+        const badge = document.createElement("span");
+        badge.className = `oss-status-badge ${statusClass(item.status)}`;
+        badge.textContent = item.status || item.kind;
+
+        const repo = document.createElement("span");
+        repo.className = "oss-repo";
+        repo.textContent = item.repo;
+
+        const ref = document.createElement("span");
+        ref.className = "oss-ref";
+        ref.textContent = item.ref;
+
+        meta.appendChild(badge);
+        meta.appendChild(repo);
+        if (item.ref) meta.appendChild(ref);
+
+        const title = document.createElement("div");
+        title.className = "oss-title";
+        title.textContent = item.title;
+
+        main.appendChild(meta);
+        main.appendChild(title);
+
+        const date = document.createElement("span");
+        date.className = "oss-date";
+        date.textContent = formatRelativeDate(item.date);
+
+        a.appendChild(main);
+        a.appendChild(date);
+        listEl.appendChild(a);
+      });
+
+      if (moreBtn) {
+        if (filtered.length > INITIAL_LIMIT) {
+          moreBtn.classList.remove("d-none");
+          moreBtn.textContent = showAll
+            ? "Show Less"
+            : `Show More Activity (${filtered.length - INITIAL_LIMIT} more)`;
+          moreBtn.setAttribute("aria-expanded", showAll ? "true" : "false");
+        } else {
+          moreBtn.classList.add("d-none");
+        }
+      }
+    };
+
+    const renderHeatmap = (weeks, totalCount) => {
+      if (!heatmapCard || !heatmapGrid || !Array.isArray(weeks) || weeks.length === 0) {
+        return;
+      }
+      heatmapGrid.innerHTML = "";
+
+      const monthsRow = document.createElement("div");
+      monthsRow.className = "oss-heatmap-months";
+      const weeksRow = document.createElement("div");
+      weeksRow.className = "oss-heatmap-weeks";
+
+      const monthNames = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+      ];
+      let lastMonth = -1;
+
+      weeks.forEach((week, idx) => {
+        const monthCell = document.createElement("span");
+        monthCell.className = "oss-heat-month";
+        const firstDay = week[0];
+        if (firstDay && firstDay.date) {
+          const m = parseInt(firstDay.date.slice(5, 7), 10) - 1;
+          if (m !== lastMonth && (idx === 0 || idx > 1)) {
+            monthCell.textContent = monthNames[m] || "";
+            lastMonth = m;
+          }
+        }
+        monthsRow.appendChild(monthCell);
+
+        const col = document.createElement("div");
+        col.className = "oss-heat-week";
+        week.forEach((day) => {
+          const cell = document.createElement("span");
+          cell.className = `oss-heat-cell heat-${day.level || 0}`;
+          const label = `${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`;
+          cell.title = label;
+          cell.setAttribute("aria-label", label);
+          col.appendChild(cell);
+        });
+        weeksRow.appendChild(col);
+      });
+
+      heatmapGrid.appendChild(monthsRow);
+      heatmapGrid.appendChild(weeksRow);
+
+      if (heatmapTitle && typeof totalCount === "number") {
+        heatmapTitle.textContent = `${totalCount.toLocaleString()} contributions in the last year`;
+      }
+      heatmapCard.classList.remove("d-none");
+    };
+
+    const applyData = (data) => {
+      const s = data.stats || {};
+      const setEl = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) el.textContent = String(val);
+      };
+
+      setEl("oss-stat-prs", s.totalPrs ?? "—");
+      if (typeof s.llvmPrs === "number") {
+        setEl("oss-stat-prs-sub", `${s.llvmPrs} in llvm/llvm-project`);
+      }
+
+      setEl("oss-stat-reviews", s.reviewedPrs ?? "—");
+      if (typeof s.llvmReviews === "number") {
+        setEl("oss-stat-reviews-sub", `${s.llvmReviews} in llvm/llvm-project`);
+      }
+
+      setEl("oss-stat-repos", s.publicRepos ?? "—");
+
+      if (updatedEl && data.generatedAt) {
+        const d = new Date(data.generatedAt);
+        if (!Number.isNaN(d.getTime())) {
+          updatedEl.textContent = `Updated ${d.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })}`;
+        }
+      }
+
+      renderHeatmap(data.calendar, s.contributionsLastYear);
+
+      allActivity = Array.isArray(data.activity) ? data.activity : [];
+      updateFilterCounts();
+      renderList();
+    };
+
+    const fetchLiveFallback = async () => {
+      const cacheKey = "ghActivityCache_v1";
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        if (cached && Date.now() - cached.ts < 3600000) {
+          return cached.data;
+        }
+      } catch (_) {
+        // ignore storage errors
+      }
+      const user = "Sharjeel-Khan";
+      const [profile, prs, reviews] = await Promise.all([
+        fetch(`https://api.github.com/users/${user}`).then((r) => r.json()),
+        fetch(
+          `https://api.github.com/search/issues?q=author:${user}+type:pr&sort=updated&order=desc&per_page=10`
+        ).then((r) => r.json()),
+        fetch(
+          `https://api.github.com/search/issues?q=reviewed-by:${user}+type:pr+-author:${user}&sort=updated&order=desc&per_page=10`
+        ).then((r) => r.json()),
+      ]);
+      const items = [];
+      const seen = new Set();
+      const repoFrom = (url) => {
+        const m = (url || "").match(/\/repos\/([^/]+\/[^/]+)$/);
+        return m ? m[1] : "";
+      };
+      (prs.items || []).forEach((pr) => {
+        const repo = repoFrom(pr.repository_url);
+        const key = `${repo}:#${pr.number}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const merged = Boolean(pr.pull_request && pr.pull_request.merged_at);
+        items.push({
+          kind: "pr",
+          status: merged ? "Merged" : pr.state === "open" ? "Open" : "Closed",
+          repo,
+          title: pr.title,
+          ref: `#${pr.number}`,
+          url: pr.html_url,
+          date: pr.updated_at || pr.created_at,
+        });
+      });
+      (reviews.items || []).forEach((pr) => {
+        const repo = repoFrom(pr.repository_url);
+        const key = `${repo}:#${pr.number}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        items.push({
+          kind: "review",
+          status: "Reviewed",
+          repo,
+          title: pr.title,
+          ref: `#${pr.number}`,
+          url: pr.html_url,
+          date: pr.updated_at || pr.created_at,
+        });
+      });
+      items.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const data = {
+        generatedAt: new Date().toISOString(),
+        stats: {
+          totalPrs: prs.total_count ?? 0,
+          reviewedPrs: reviews.total_count ?? 0,
+          publicRepos: profile.public_repos ?? 0,
+        },
+        calendar: null,
+        activity: items,
+      };
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data }));
+      } catch (_) {
+        // ignore storage quota
+      }
+      return data;
+    };
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.ossFilter;
+        showAll = false;
+        filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        renderList();
+      });
+    });
+
+    if (moreBtn) {
+      moreBtn.addEventListener("click", () => {
+        showAll = !showAll;
+        renderList();
+      });
+    }
+
+    fetch("assets/data/github.json")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .catch(() => fetchLiveFallback())
+      .then(applyData)
+      .catch(() => {
+        listEl.innerHTML =
+          '<div class="oss-empty">View recent open source activity directly on <a href="https://github.com/Sharjeel-Khan" target="_blank" rel="noopener noreferrer">github.com/Sharjeel-Khan</a>.</div>';
+      });
+  })();
+
   // ── 6. Travel Data, Auto-Computed Stats & Interactive Region Explorer ──
   const C = {
     na: "#5b8dd9",
@@ -906,6 +1232,14 @@ window.addEventListener("DOMContentLoaded", () => {
           hint: `${SITE_STATS.totalPubs} entries`,
           keywords: "publications papers research bibtex",
           run: () => scrollToSection("publications"),
+        },
+        {
+          group: "Navigate",
+          icon: "#",
+          title: "Open Source",
+          hint: "@Sharjeel-Khan",
+          keywords: "open source github llvm prs reviews commits activity",
+          run: () => scrollToSection("open-source"),
         },
         {
           group: "Navigate",

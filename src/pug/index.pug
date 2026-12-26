@@ -117,6 +117,8 @@ html(lang='en')
                     li.nav-item
                         a.nav-link.js-scroll-trigger(href='#publications') Publications
                     li.nav-item
+                        a.nav-link.js-scroll-trigger(href='#open-source') Open Source
+                    li.nav-item
                         a.nav-link.js-scroll-trigger(href='#travel') Travel
                     li.nav-item
                         button#dark-mode-toggle.nav-link(type='button', title='Toggle dark mode', aria-pressed='false')
@@ -1036,6 +1038,70 @@ html(lang='en')
                     #pub-empty.pub-empty.d-none
                         p.mb-2 No publications match your search.
                         button#pub-reset-btn.btn.btn-sm.btn-outline-primary(type='button') Reset filters
+
+            hr.m-0
+
+            // Open Source
+            section#open-source.resume-section
+                .resume-section-content.reveal
+                    .d-flex.flex-column.flex-sm-row.justify-content-between.align-items-sm-baseline.gap-2.mb-4
+                        h2.mb-0 Open Source
+                        a.oss-profile-link(href='https://github.com/Sharjeel-Khan', target='_blank', rel='noopener noreferrer')
+                            i.fab.fa-github.me-1(aria-hidden='true')
+                            | @Sharjeel-Khan
+
+                    #oss-stats.oss-stats-grid.mb-4
+                        .oss-stat-card
+                            #oss-stat-prs.oss-stat-value —
+                            .oss-stat-text
+                                .oss-stat-label Pull Requests
+                                #oss-stat-prs-sub.oss-stat-sub GitHub
+                        .oss-stat-card
+                            #oss-stat-reviews.oss-stat-value —
+                            .oss-stat-text
+                                .oss-stat-label Code Reviews
+                                #oss-stat-reviews-sub.oss-stat-sub GitHub
+                        .oss-stat-card
+                            #oss-stat-repos.oss-stat-value —
+                            .oss-stat-text
+                                .oss-stat-label Public Repos
+                                .oss-stat-sub github.com/Sharjeel-Khan
+
+                    #oss-heatmap-card.oss-heatmap-card.mb-4.d-none
+                        .oss-heatmap-header
+                            span#oss-heatmap-title.oss-heatmap-title Contribution Activity
+                            .oss-heatmap-legend(aria-hidden='true')
+                                span Less
+                                span.oss-heat-cell.heat-0
+                                span.oss-heat-cell.heat-1
+                                span.oss-heat-cell.heat-2
+                                span.oss-heat-cell.heat-3
+                                span.oss-heat-cell.heat-4
+                                span More
+                        .oss-heatmap-scroll
+                            #oss-heatmap-grid.oss-heatmap-grid
+
+                    .oss-feed-header.mb-3
+                        .oss-filter(role='group', aria-label='Filter GitHub activity')
+                            button.btn.btn-sm.btn-oss-filter.active(type='button', data-oss-filter='all')
+                                | All
+                                span.filter-count
+                            button.btn.btn-sm.btn-oss-filter(type='button', data-oss-filter='pr')
+                                | Pull Requests
+                                span.filter-count
+                            button.btn.btn-sm.btn-oss-filter(type='button', data-oss-filter='review')
+                                | Code Reviews
+                                span.filter-count
+                            button.btn.btn-sm.btn-oss-filter(type='button', data-oss-filter='issue')
+                                | Issues
+                                span.filter-count
+                        #oss-updated.oss-updated
+
+                    #oss-activity-list.oss-activity-list(aria-live='polite')
+                        .oss-loading Loading recent GitHub activity…
+
+                    .text-center.mt-3
+                        button#oss-more-btn.btn.btn-outline-primary.d-none(type='button', aria-expanded='false') Show More Activity
 
             hr.m-0
 
