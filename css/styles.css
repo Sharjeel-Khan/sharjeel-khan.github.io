@@ -12419,7 +12419,7 @@ html.js-ready .reveal.is-visible {
 .experience-timeline {
   position: relative;
   padding-left: 2rem;
-  max-width: 62rem;
+  width: 100%;
 }
 
 .experience-timeline::before {
@@ -12453,13 +12453,34 @@ html.js-ready .reveal.is-visible {
   border: 2px solid #fff;
 }
 
+.timeline-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+@media (min-width: 768px) {
+  .timeline-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+  }
+}
 .timeline-date {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: #6e89d4;
-  margin-bottom: 0.15rem;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-desc {
+  margin-top: 0.45rem;
+  margin-bottom: 0;
+  line-height: 1.65;
 }
 
 .timeline-location {
@@ -12478,18 +12499,18 @@ html.js-ready .reveal.is-visible {
 
 .timeline-role {
   position: relative;
-  padding-bottom: 0.65rem;
+  padding-bottom: 0.55rem;
 }
 
 .timeline-role:last-child {
-  padding-bottom: 0.15rem;
+  padding-bottom: 0.1rem;
 }
 
 .timeline-role::before {
   content: "";
   position: absolute;
   left: -1.45rem;
-  top: 0.35rem;
+  top: 0.45rem;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
