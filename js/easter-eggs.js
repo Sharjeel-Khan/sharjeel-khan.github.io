@@ -291,4 +291,43 @@
       });
     }
   });
+
+  // ── 2. Clair Obscur: Expedition 33 ─────────────────────────────────────
+  register({
+    id: "expedition33",
+    title: "Clair Obscur: Expedition 33",
+    aliases: ["33", "expedition", "expedition33", "clair obscur", "gommage"],
+    hint: "The number painted on the monolith — for those who come after.",
+    run: () => {
+      const petals = Array.from({ length: 18 }, (_, i) => {
+        const left = (i * 11 + 4) % 94;
+        const bottom = (i % 4) * 14;
+        const dur = (3.6 + (i % 4) * 0.85).toFixed(1);
+        const del = ((i % 6) * 0.45).toFixed(1);
+        const kind = i % 3 === 0 ? "e33-petal-crimson" : "e33-petal-gold";
+        return `<span class="e33-petal ${kind}" style="left:${left}%;bottom:${bottom}%;--e33-dur:${dur}s;--e33-del:${del}s" aria-hidden="true"></span>`;
+      }).join("");
+
+      mountOverlay(
+        "ee-e33-overlay",
+        `
+          ${petals}
+          <div class="e33-card">
+            <span class="e33-ornament e33-ornament-top" aria-hidden="true">✦</span>
+            <span class="e33-ornament e33-ornament-bottom" aria-hidden="true">✦</span>
+            <div class="e33-eyebrow">Clair Obscur</div>
+            <div class="e33-numeral">33</div>
+            <div class="e33-divider" aria-hidden="true">
+              <span class="e33-divider-line"></span>
+              <span class="e33-divider-diamond">◆</span>
+              <span class="e33-divider-line"></span>
+            </div>
+            <div class="e33-subtitle">Expedition 33</div>
+            <p class="e33-quote">&ldquo;For those who come after.&rdquo;</p>
+          </div>
+        `,
+        { label: "Clair Obscur: Expedition 33" }
+      );
+    },
+  });
 })();
