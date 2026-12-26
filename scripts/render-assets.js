@@ -8,4 +8,7 @@ module.exports = function renderAssets() {
   const destPath = upath.resolve(upath.dirname(__filename), "../.");
 
   sh.cp("-R", sourcePath, destPath);
+  sh.find(upath.resolve(destPath, "assets"))
+    .filter((file) => file.endsWith(".DS_Store"))
+    .forEach((file) => sh.rm("-f", file));
 };

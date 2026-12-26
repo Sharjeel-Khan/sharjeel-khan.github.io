@@ -1,4 +1,4 @@
-You can check the Portfolio at [http://www.smkhan.me](http://www.smkhan.me)
+You can check the Portfolio at [https://www.smkhan.me](https://www.smkhan.me)
 
 ## Copyright and License
 
