@@ -41,6 +41,29 @@
   }
 }
 
+.cmd-glyph {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: -0.04em;
+}
+
+.cmd-kbd {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.08rem 0.35rem;
+  font-size: 0.65rem;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
 @include media-breakpoint-up(lg) {
   #sideNav {
     padding-left: 0;

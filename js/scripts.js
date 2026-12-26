@@ -7,6 +7,7 @@
 // Scripts
 //
 
+// Global BibTeX copy handler (referenced by publication buttons)
 function fallbackCopyText(text, onSuccess) {
   var tmp = document.createElement("textarea");
   tmp.value = text;
@@ -47,25 +48,24 @@ window.copyBibTeX = function copyBibTeX(btn) {
   }
 };
 
-window.addEventListener("DOMContentLoaded", (event) => {
-  // Activate Bootstrap scrollspy on the main nav element
+window.addEventListener("DOMContentLoaded", () => {
+  // ── 1. Bootstrap ScrollSpy & Mobile Navbar Collapse ────────────────────
   const sideNav = document.body.querySelector("#sideNav");
-  if (sideNav) {
+  if (sideNav && window.bootstrap) {
     new bootstrap.ScrollSpy(document.body, {
       target: "#sideNav",
       rootMargin: "0px 0px -40%",
     });
   }
 
-  // Collapse responsive navbar when toggler is visible
   const navbarToggler = document.body.querySelector(".navbar-toggler");
   const navbarCollapse = document.body.querySelector("#navbarSupportedContent");
   if (navbarToggler && navbarCollapse) {
-    const responsiveNavItems = [].slice.call(
+    const responsiveNavItems = Array.from(
       navbarCollapse.querySelectorAll("a.nav-link")
     );
-    responsiveNavItems.forEach(function (responsiveNavItem) {
-      responsiveNavItem.addEventListener("click", () => {
+    responsiveNavItems.forEach((item) => {
+      item.addEventListener("click", () => {
         if (
           window.getComputedStyle(navbarToggler).display !== "none" &&
           navbarCollapse.classList.contains("show")
@@ -76,7 +76,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
     });
   }
 
-  // Reading scroll progress bar
+  // ── 2. Reading Scroll Progress Bar & Gentle Scroll-Reveal ──────────────
   const progressBar = document.getElementById("scroll-progress");
   if (progressBar) {
     let ticking = false;
@@ -84,8 +84,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      const ratio =
-        docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+      const ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
       progressBar.style.transform = `scaleX(${ratio})`;
       ticking = false;
     };
@@ -100,7 +99,6 @@ window.addEventListener("DOMContentLoaded", (event) => {
     updateProgress();
   }
 
-  // Gentle scroll-reveal transitions
   const revealEls = Array.from(document.querySelectorAll(".reveal"));
   const reducedMotion =
     window.matchMedia &&
@@ -124,7 +122,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
     }
   }
 
-  // Dark mode toggle (synced desktop + mobile)
+  // ── 3. Dark Mode Toggle (Synced Desktop + Mobile) ──────────────────────
   const darkBtn = document.getElementById("dark-mode-toggle");
   const mobileDarkBtn = document.getElementById("mobile-dark-toggle");
   const darkLabel = document.getElementById("dark-mode-label");
@@ -156,6 +154,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
   };
 
   applyThemeUI(document.body.classList.contains("dark-mode"));
+
   if (darkBtn) darkBtn.addEventListener("click", toggleTheme);
   if (mobileDarkBtn) mobileDarkBtn.addEventListener("click", toggleTheme);
 
@@ -171,18 +170,20 @@ window.addEventListener("DOMContentLoaded", (event) => {
     }
   }
 
-  // Show More Updates toggle
+  // ── 4. Show More Updates Toggle ────────────────────────────────────────
   const showMoreBtn = document.getElementById("show-more-btn");
   const updateList = document.getElementById("update-list");
-  if (showMoreBtn && updateList) {
-    showMoreBtn.addEventListener("click", () => {
-      const expanded = updateList.classList.toggle("show-all");
-      showMoreBtn.textContent = expanded ? "Show Less" : "Show More Updates";
-      showMoreBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
-    });
+  const toggleUpdates = () => {
+    if (!updateList || !showMoreBtn) return;
+    const expanded = updateList.classList.toggle("show-all");
+    showMoreBtn.textContent = expanded ? "Show Less" : "Show More Updates";
+    showMoreBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+  };
+  if (showMoreBtn) {
+    showMoreBtn.addEventListener("click", toggleUpdates);
   }
 
-  // Publications: live counts, category filter & lightweight search
+  // ── 5. Publications: Live Counts, Filter & Lightweight Search ──────────
   const filterBtns = Array.from(document.querySelectorAll(".btn-filter"));
   const pubSearchInput = document.getElementById("pub-search");
   const pubSearchClear = document.getElementById("pub-search-clear");
@@ -310,101 +311,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
 
   applyPubFilters();
 
-  // ── Konami Code Easter Egg ──────────────────────────────────────────────
-  (function () {
-    const SEQ = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown',
-                 'ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-    let idx = 0;
-
-    document.addEventListener('keydown', function (e) {
-      idx = (e.key === SEQ[idx]) ? idx + 1 : (e.key === SEQ[0] ? 1 : 0);
-      if (idx === SEQ.length) { idx = 0; launchTerminal(); }
-    });
-
-    const LINES = [
-      { text: '$ clang++ -O3 -march=native -flto sharjeel.cpp', cls: 'kt-green', d: 0 },
-      { text: '', d: 180 },
-      { text: 'Parsing... ████████████████ 100%', d: 380 },
-      { text: '', d: 560 },
-      { text: '-- Module: sharjeel.cpp', cls: 'kt-blue', d: 760 },
-      { text: '-- Found: 13 publications        (0 retracted, 0 p-hacked)', d: 960 },
-      { text: '-- Found: compilers & PL          (LLVM backend detected)', d: 1160 },
-      { text: '-- Found: video games             (loop unrolling: ∞)', d: 1360 },
-      { text: '-- Found: board games             (register alloc via graph coloring ✓)', d: 1560 },
-      { text: '-- Found: coding side projects    (heap: fully utilized)', d: 1760 },
-      { text: '-- Found: 25 countries visited    (trip count: unbounded)', d: 1960 },
-      { text: '-- Found: 5 national parks        (branch prediction: always go outside)', d: 2160 },
-      { text: '', d: 2360 },
-      { text: 'Running optimization passes...', cls: 'kt-yellow', d: 2560 },
-      { text: '  [InstCombine]   coffee + deadlines → focus', d: 2960 },
-      { text: '  [LoopVectorize] unrolling game nights        (factor: ∞)', d: 3300 },
-      { text: '  [GVN]           deduplicating travel memories', d: 3640 },
-      { text: '  [Inliner]       inlining advisor wisdom', d: 3980 },
-      { text: '  [DeadCodeElim]  removing TODOs that never ship', d: 4320 },
-      { text: '  [LICM]          hoisting bugs out of prod loops', d: 4660 },
-      { text: '', d: 4900 },
-      { text: 'Linking... ████████████████ 100%', d: 5100 },
-      { text: '', d: 5450 },
-      { text: '✓ Compilation successful  (0 errors, 0 warnings)', cls: 'kt-green', d: 5650 },
-      { text: '  binary: sharjeel-khan   size: priceless   runtime: O(1)', cls: 'kt-dim', d: 5850 },
-      { text: '', d: 6050 },
-      { text: '  [esc] to close', cls: 'kt-dim', d: 6200 },
-    ];
-
-    function launchTerminal() {
-      let overlay = document.getElementById('konami-overlay');
-      if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'konami-overlay';
-        overlay.innerHTML =
-          '<div class="kt-box">' +
-            '<div class="kt-bar">' +
-              '<span class="kt-dot kt-red"></span>' +
-              '<span class="kt-dot kt-yellow"></span>' +
-              '<span class="kt-dot kt-green"></span>' +
-              '<span class="kt-title">clang++ &mdash; sharjeel.cpp &mdash; 80&times;24</span>' +
-            '</div>' +
-            '<div class="kt-body" id="kt-body"></div>' +
-          '</div>';
-        document.body.appendChild(overlay);
-        overlay.addEventListener('click', function (e) {
-          if (e.target === overlay) closeTerminal();
-        });
-      }
-      var body = document.getElementById('kt-body');
-      body.innerHTML = '';
-      overlay.classList.add('kt-active');
-      document.addEventListener('keydown', escHandler);
-
-      LINES.forEach(function (line) {
-        setTimeout(function () {
-          var div = document.createElement('div');
-          div.className = 'kt-line' + (line.cls ? ' ' + line.cls : '');
-          div.textContent = line.text;
-          body.appendChild(div);
-          body.scrollTop = body.scrollHeight;
-        }, line.d);
-      });
-
-      // blinking cursor after last line
-      setTimeout(function () {
-        var cur = document.createElement('span');
-        cur.className = 'kt-cursor';
-        body.appendChild(cur);
-      }, LINES[LINES.length - 1].d + 50);
-    }
-
-    function escHandler(e) { if (e.key === 'Escape') closeTerminal(); }
-
-    function closeTerminal() {
-      var overlay = document.getElementById('konami-overlay');
-      if (overlay) overlay.classList.remove('kt-active');
-      document.removeEventListener('keydown', escHandler);
-    }
-  })();
-  // ────────────────────────────────────────────────────────────────────────
-
-  // ── Travel Data, Auto-Computed Stats & Interactive Region Explorer ─────
+  // ── 6. Travel Data, Auto-Computed Stats & Interactive Region Explorer ──
   const C = {
     na: "#5b8dd9",
     eu: "#e07b39",
@@ -502,6 +409,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
     parks: { label: "National Parks", center: { latitude: 38.2, longitude: -119.8 }, zoom: 7.5 },
   };
 
+  // Auto-computed site-wide stats
   const uniqueCountries = new Set(CITIES.map((c) => c.country));
   const SITE_STATS = {
     papers: publishedPaperCount,
@@ -535,6 +443,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
       ? PARKS
       : CITIES.filter((c) => c.region === regionKey);
 
+  // Populate live region chip counts
   const regionChips = Array.from(
     document.querySelectorAll(".region-chip[data-region]")
   );
@@ -546,6 +455,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
     }
   });
 
+  // Map instance & interactive explorer controller
   let mapChart = null;
   let mapImageSeries = null;
   let mapParkSeries = null;
@@ -681,6 +591,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
       chart.geodata = am4geodata_worldLow;
       chart.projection = new am4maps.projections.Miller();
 
+      // Explicit touch-friendly +/- and Home controls
       chart.zoomControl = new am4maps.ZoomControl();
       chart.zoomControl.align = "right";
       chart.zoomControl.valign = "bottom";
@@ -697,6 +608,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
       homeBtn.parent = chart.zoomControl;
       homeBtn.insertBefore(chart.zoomControl.plusButton);
 
+      // World polygon series
       var worldSeries = chart.series.push(new am4maps.MapPolygonSeries());
       worldSeries.exclude = ["AQ"];
       worldSeries.useGeodata = true;
@@ -712,6 +624,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
       var worldActiveState = polygonTemplate.states.create("active");
       worldActiveState.properties.fill = am4core.color("#6e89d4");
 
+      // USA polygon series
       var usaSeries = chart.series.push(new am4maps.MapPolygonSeries());
       usaSeries.geodata = am4geodata_usaLow;
 
@@ -741,6 +654,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
       polygonTemplate.events.on("hit", handlePolygonHit);
       usPolygonTemplate.events.on("hit", handlePolygonHit);
 
+      // Cities series (generous touch hit target around crisp pin)
       var imageSeries = chart.series.push(new am4maps.MapImageSeries());
       mapImageSeries = imageSeries;
       var imageSeriesTemplate = imageSeries.mapImages.template;
@@ -770,6 +684,7 @@ window.addEventListener("DOMContentLoaded", (event) => {
       imageSeriesTemplate.states.create("hover");
       imageSeries.data = CITIES;
 
+      // National Parks series
       var parkSeries = chart.series.push(new am4maps.MapImageSeries());
       mapParkSeries = parkSeries;
       var parkTemplate = parkSeries.mapImages.template;
@@ -873,4 +788,408 @@ window.addEventListener("DOMContentLoaded", (event) => {
   } else {
     initMap();
   }
+
+  // ── 7. Interactive Compiler Command Palette & Konami Terminal ──────────
+  (function () {
+    const overlay = document.getElementById("cmd-palette-overlay");
+    const paletteView = document.getElementById("cmd-palette-view");
+    const terminalView = document.getElementById("cmd-terminal-view");
+    const cmdInput = document.getElementById("cmd-input");
+    const cmdResults = document.getElementById("cmd-results");
+    const ktBody = document.getElementById("kt-body");
+    const barTitle = document.getElementById("cmd-bar-title");
+    const closeBtn = document.getElementById("cmd-close-btn");
+    const closeDot = document.getElementById("cmd-close-dot");
+    const backBtn = document.getElementById("cmd-back-btn");
+    const desktopTrigger = document.getElementById("cmd-palette-toggle");
+    const mobileTrigger = document.getElementById("mobile-cmd-toggle");
+    const shortcutHint = document.getElementById("cmd-shortcut-hint");
+
+    if (!overlay) return;
+
+    const isMac = /Mac|iPhone|iPad|iPod/i.test(
+      navigator.platform || navigator.userAgent || ""
+    );
+    if (shortcutHint) {
+      shortcutHint.textContent = isMac ? "⌘K" : "Ctrl K";
+    }
+
+    let termTimers = [];
+    let activeIdx = 0;
+    let currentFiltered = [];
+
+    const clearTermTimers = () => {
+      termTimers.forEach((id) => clearTimeout(id));
+      termTimers = [];
+    };
+
+    const scrollToSection = (id) => {
+      closeModal();
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+      }
+    };
+
+    const jumpToPaper = (entry) => {
+      closeModal();
+      resetPubFilters();
+      entry.el.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "center",
+      });
+      entry.el.classList.add("pub-highlight");
+      setTimeout(() => entry.el.classList.remove("pub-highlight"), 2200);
+    };
+
+    const buildCommands = () => {
+      const isDark = document.body.classList.contains("dark-mode");
+      const base = [
+        {
+          group: "Compiler & Actions",
+          icon: ">_",
+          title: "clang++ -O3 -march=native -flto sharjeel.cpp",
+          hint: "Run build",
+          keywords: "clang compile terminal konami easter egg build llvm",
+          run: () => runCompilerTerminal(),
+        },
+        {
+          group: "Compiler & Actions",
+          icon: isDark ? "☀" : "☾",
+          title: isDark ? "Switch to Light Mode" : "Switch to Dark Mode",
+          hint: "Theme",
+          keywords: "dark light mode theme toggle color",
+          run: () => {
+            toggleTheme();
+            closeModal();
+          },
+        },
+        {
+          group: "Compiler & Actions",
+          icon: "↓",
+          title: "Download CV (PDF)",
+          hint: "CV.pdf",
+          keywords: "resume cv pdf download",
+          run: () => {
+            closeModal();
+            window.open("assets/files/CV.pdf", "_blank", "noopener");
+          },
+        },
+        {
+          group: "Navigate",
+          icon: "#",
+          title: "Home & Recent Updates",
+          hint: "#home",
+          keywords: "home top updates news",
+          run: () => scrollToSection("home"),
+        },
+        {
+          group: "Navigate",
+          icon: "#",
+          title: "About Me",
+          hint: "#about",
+          keywords: "about bio background hobbies",
+          run: () => scrollToSection("about"),
+        },
+        {
+          group: "Navigate",
+          icon: "#",
+          title: "Experience",
+          hint: "#experience",
+          keywords: "experience google meta georgia tech cmu work education",
+          run: () => scrollToSection("experience"),
+        },
+        {
+          group: "Navigate",
+          icon: "#",
+          title: "Publications",
+          hint: `${SITE_STATS.totalPubs} entries`,
+          keywords: "publications papers research bibtex",
+          run: () => scrollToSection("publications"),
+        },
+        {
+          group: "Navigate",
+          icon: "#",
+          title: "Travel Map",
+          hint: `${SITE_STATS.cities} cities`,
+          keywords: "travel map countries cities parks",
+          run: () => scrollToSection("travel"),
+        },
+      ];
+
+      Object.keys(REGION_META).forEach((key) => {
+        const meta = REGION_META[key];
+        const count = getPlacesByRegion(key).length;
+        base.push({
+          group: "Travel Regions",
+          icon: "◎",
+          title: `Zoom to ${meta.label}`,
+          hint: `${count} places`,
+          keywords: `travel map region ${meta.label.toLowerCase()}`,
+          run: () => {
+            scrollToSection("travel");
+            setTimeout(() => selectRegion(key, false), 250);
+          },
+        });
+      });
+
+      pubEntries.forEach((entry) => {
+        base.push({
+          group: "Publications",
+          icon: "§",
+          title: entry.title,
+          hint: entry.venue,
+          keywords: entry.searchText,
+          run: () => jumpToPaper(entry),
+        });
+      });
+
+      return base;
+    };
+
+    const renderResults = () => {
+      const q = (cmdInput ? cmdInput.value : "").trim().toLowerCase();
+      const all = buildCommands();
+      currentFiltered = q
+        ? all.filter(
+            (c) =>
+              c.title.toLowerCase().includes(q) ||
+              c.hint.toLowerCase().includes(q) ||
+              c.keywords.includes(q)
+          )
+        : all.slice(0, 14);
+
+      activeIdx = Math.min(activeIdx, Math.max(currentFiltered.length - 1, 0));
+      cmdResults.innerHTML = "";
+
+      if (currentFiltered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "cmd-empty";
+        empty.textContent = `No matches for "${q}". Try "clang++", "ASPLOS", "Europe", or "dark".`;
+        cmdResults.appendChild(empty);
+        return;
+      }
+
+      let lastGroup = null;
+      currentFiltered.forEach((cmd, idx) => {
+        if (cmd.group !== lastGroup) {
+          lastGroup = cmd.group;
+          const label = document.createElement("div");
+          label.className = "cmd-group-label";
+          label.textContent = cmd.group;
+          cmdResults.appendChild(label);
+        }
+
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "cmd-item" + (idx === activeIdx ? " active" : "");
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", idx === activeIdx ? "true" : "false");
+
+        const main = document.createElement("span");
+        main.className = "cmd-item-main";
+        const icon = document.createElement("span");
+        icon.className = "cmd-item-icon";
+        icon.textContent = cmd.icon;
+        const title = document.createElement("span");
+        title.className = "cmd-item-title";
+        title.textContent = cmd.title;
+        main.appendChild(icon);
+        main.appendChild(title);
+
+        const hint = document.createElement("span");
+        hint.className = "cmd-item-hint";
+        hint.textContent = cmd.hint;
+
+        item.appendChild(main);
+        item.appendChild(hint);
+
+        item.addEventListener("mouseenter", () => {
+          activeIdx = idx;
+          updateActiveItem();
+        });
+        item.addEventListener("click", () => cmd.run());
+        cmdResults.appendChild(item);
+      });
+    };
+
+    const updateActiveItem = () => {
+      const items = cmdResults.querySelectorAll(".cmd-item");
+      items.forEach((el, i) => {
+        const isCurrent = i === activeIdx;
+        el.classList.toggle("active", isCurrent);
+        el.setAttribute("aria-selected", isCurrent ? "true" : "false");
+        if (isCurrent) el.scrollIntoView({ block: "nearest" });
+      });
+    };
+
+    const showPaletteView = () => {
+      clearTermTimers();
+      paletteView.classList.remove("d-none");
+      terminalView.classList.add("d-none");
+      barTitle.textContent = "clang++ — sharjeel.cpp — command palette";
+      activeIdx = 0;
+      renderResults();
+      setTimeout(() => {
+        if (cmdInput) cmdInput.focus();
+      }, 20);
+    };
+
+    const openPalette = () => {
+      overlay.classList.add("kt-active");
+      overlay.setAttribute("aria-hidden", "false");
+      if (cmdInput) cmdInput.value = "";
+      showPaletteView();
+    };
+
+    const runCompilerTerminal = () => {
+      clearTermTimers();
+      overlay.classList.add("kt-active");
+      overlay.setAttribute("aria-hidden", "false");
+      paletteView.classList.add("d-none");
+      terminalView.classList.remove("d-none");
+      barTitle.textContent = "clang++ — sharjeel.cpp — 80×24";
+      ktBody.innerHTML = "";
+
+      const LINES = [
+        { text: "$ clang++ -O3 -march=native -flto sharjeel.cpp", cls: "kt-green", d: 0 },
+        { text: "", d: 180 },
+        { text: "Parsing... ████████████████ 100%", d: 380 },
+        { text: "", d: 560 },
+        { text: "-- Module: sharjeel.cpp", cls: "kt-blue", d: 760 },
+        { text: `-- Found: ${SITE_STATS.papers} publications        (0 retracted, 0 p-hacked)`, d: 960 },
+        { text: "-- Found: compilers & PL          (LLVM backend detected)", d: 1160 },
+        { text: "-- Found: video games             (loop unrolling: ∞)", d: 1360 },
+        { text: "-- Found: board games             (register alloc via graph coloring ✓)", d: 1560 },
+        { text: "-- Found: coding side projects    (heap: fully utilized)", d: 1760 },
+        { text: `-- Found: ${SITE_STATS.countries} countries / ${SITE_STATS.cities} cities  (trip count: unbounded)`, d: 1960 },
+        { text: `-- Found: ${SITE_STATS.parks} national parks        (branch prediction: always go outside)`, d: 2160 },
+        { text: "", d: 2360 },
+        { text: "Running optimization passes...", cls: "kt-yellow", d: 2560 },
+        { text: "  [InstCombine]   coffee + deadlines → focus", d: 2960 },
+        { text: "  [LoopVectorize] unrolling game nights        (factor: ∞)", d: 3300 },
+        { text: "  [GVN]           deduplicating travel memories", d: 3640 },
+        { text: "  [Inliner]       inlining advisor wisdom", d: 3980 },
+        { text: "  [DeadCodeElim]  removing TODOs that never ship", d: 4320 },
+        { text: "  [LICM]          hoisting bugs out of prod loops", d: 4660 },
+        { text: "", d: 4900 },
+        { text: "Linking... ████████████████ 100%", d: 5100 },
+        { text: "", d: 5450 },
+        { text: "✓ Compilation successful  (0 errors, 0 warnings)", cls: "kt-green", d: 5650 },
+        { text: "  binary: sharjeel-khan   size: priceless   runtime: O(1)", cls: "kt-dim", d: 5850 },
+        { text: "", d: 6050 },
+        { text: "  [esc] to close", cls: "kt-dim", d: 6200 },
+      ];
+
+      LINES.forEach((line) => {
+        const delay = reducedMotion ? 0 : line.d;
+        const t = setTimeout(() => {
+          const div = document.createElement("div");
+          div.className = "kt-line" + (line.cls ? " " + line.cls : "");
+          div.textContent = line.text;
+          ktBody.appendChild(div);
+          ktBody.scrollTop = ktBody.scrollHeight;
+        }, delay);
+        termTimers.push(t);
+      });
+
+      const cursorTimer = setTimeout(() => {
+        const cur = document.createElement("span");
+        cur.className = "kt-cursor";
+        ktBody.appendChild(cur);
+      }, reducedMotion ? 0 : LINES[LINES.length - 1].d + 50);
+      termTimers.push(cursorTimer);
+    };
+
+    const closeModal = () => {
+      clearTermTimers();
+      overlay.classList.remove("kt-active");
+      overlay.setAttribute("aria-hidden", "true");
+    };
+
+    if (desktopTrigger) desktopTrigger.addEventListener("click", openPalette);
+    if (mobileTrigger) mobileTrigger.addEventListener("click", openPalette);
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    if (closeDot) closeDot.addEventListener("click", closeModal);
+    if (backBtn) backBtn.addEventListener("click", showPaletteView);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+
+    if (cmdInput) {
+      cmdInput.addEventListener("input", () => {
+        activeIdx = 0;
+        renderResults();
+      });
+      cmdInput.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (currentFiltered.length > 0) {
+            activeIdx = (activeIdx + 1) % currentFiltered.length;
+            updateActiveItem();
+          }
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (currentFiltered.length > 0) {
+            activeIdx =
+              (activeIdx - 1 + currentFiltered.length) % currentFiltered.length;
+            updateActiveItem();
+          }
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          if (currentFiltered[activeIdx]) {
+            currentFiltered[activeIdx].run();
+          }
+        }
+      });
+    }
+
+    // Global shortcuts: Cmd+K / Ctrl+K, Esc, and Konami Code
+    const KONAMI = [
+      "ArrowUp",
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowLeft",
+      "ArrowRight",
+      "b",
+      "a",
+    ];
+    let konamiIdx = 0;
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (overlay.classList.contains("kt-active")) {
+          closeModal();
+        } else {
+          openPalette();
+        }
+        return;
+      }
+
+      if (e.key === "Escape" && overlay.classList.contains("kt-active")) {
+        closeModal();
+        return;
+      }
+
+      if (overlay.classList.contains("kt-active")) return;
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea") return;
+
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      konamiIdx =
+        key === KONAMI[konamiIdx]
+          ? konamiIdx + 1
+          : key === KONAMI[0]
+          ? 1
+          : 0;
+      if (konamiIdx === KONAMI.length) {
+        konamiIdx = 0;
+        runCompilerTerminal();
+      }
+    });
+  })();
 });

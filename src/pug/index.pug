@@ -97,6 +97,8 @@ html(lang='en')
                 span.d-none.d-lg-block
                     img#nav-logo.img-fluid.img-profile.rounded-circle.mx-auto.mb-2(src='assets/img/SK.png', alt='')
             .mobile-nav-actions.d-flex.d-lg-none.align-items-center.gap-1
+                button#mobile-cmd-toggle.mobile-nav-btn(type='button', title='Open command palette', aria-label='Open command palette')
+                    span.cmd-glyph(aria-hidden='true') &gt;_
                 button#mobile-dark-toggle.mobile-nav-btn(type='button', title='Toggle dark mode', aria-label='Toggle dark mode', aria-pressed='false')
                     span.dark-icon-moon(aria-hidden='true')
                         i.fas.fa-moon
@@ -123,6 +125,11 @@ html(lang='en')
                             span.dark-icon-sun.d-none(aria-hidden='true')
                                 i.fas.fa-sun.me-1
                             span#dark-mode-label Dark Mode
+                    li.nav-item.d-none.d-lg-block
+                        button#cmd-palette-toggle.nav-link(type='button', title='Open command palette (⌘K / Ctrl+K)')
+                            span.cmd-glyph.me-1(aria-hidden='true') &gt;_
+                            | Terminal
+                            kbd#cmd-shortcut-hint.cmd-kbd ⌘K
 
         // Page Content
         .container-fluid.p-0
@@ -1071,9 +1078,31 @@ html(lang='en')
                             span World View
                     #region-places.region-places.d-none(aria-live='polite')
 
-
-
             hr.m-0
+
+        // Interactive Compiler Command Palette & Terminal
+        #cmd-palette-overlay(role='dialog', aria-modal='true', aria-label='Compiler command palette', aria-hidden='true')
+            .kt-box.cmd-box
+                .kt-bar
+                    button.kt-dot.kt-red#cmd-close-dot(type='button', aria-label='Close terminal', title='Close')
+                    span.kt-dot.kt-yellow(aria-hidden='true')
+                    span.kt-dot.kt-green(aria-hidden='true')
+                    span#cmd-bar-title.kt-title clang++ — sharjeel.cpp — command palette
+                    button#cmd-close-btn.cmd-close-btn(type='button', aria-label='Close') &times;
+                #cmd-palette-view
+                    .cmd-input-row
+                        span.cmd-prompt(aria-hidden='true') $
+                        input#cmd-input.cmd-input(type='text', placeholder='Jump to section, search papers, toggle theme, or run clang++...', autocomplete='off', spellcheck='false', aria-label='Command palette search')
+                    #cmd-results.cmd-results(role='listbox', aria-label='Commands')
+                    .cmd-footer
+                        span #[kbd ↑↓] navigate
+                        span #[kbd ↵] run
+                        span #[kbd esc] close
+                #cmd-terminal-view.d-none
+                    #kt-body.kt-body
+                    .cmd-footer.cmd-footer-terminal
+                        button#cmd-back-btn.cmd-back-btn(type='button') &larr; Command Palette
+                        span #[kbd esc] close
 
         // Bootstrap core JS
         script(src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js')

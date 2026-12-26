@@ -412,10 +412,20 @@ html.js-ready .reveal.is-visible {
   margin-bottom: 0.3rem;
 }
 
+.pub-item {
+  border-radius: 6px;
+  transition: background-color 0.35s ease;
+}
+
 .pub-item + .pub-item {
   border-top: 1px solid #dee2e6;
   padding-top: 0.85rem;
   margin-top: 0.35rem;
+}
+
+.pub-item.pub-highlight {
+  background-color: rgba(110, 137, 212, 0.14);
+  padding: 0.75rem;
 }
 
 .pub-item .flex-grow-1 > .subheading:first-child {
@@ -590,6 +600,7 @@ body.dark-mode .text-light { color: #9ea7b3 !important; }
 body.dark-mode .pub-item .flex-grow-1 > .subheading:first-child { color: #e6edf3 !important; }
 body.dark-mode .pub-item .flex-grow-1 > .subheading:nth-child(2) { color: #9ea7b3 !important; }
 body.dark-mode .pub-item .flex-grow-1 > .subheading:nth-child(2) strong { color: #e6edf3; }
+body.dark-mode .pub-item.pub-highlight { background-color: rgba(121, 192, 255, 0.12); }
 body.dark-mode .subheading.text-primary { color: #79c0ff !important; }
 body.dark-mode .text-primary { color: #79c0ff !important; }
 body.dark-mode .button a, body.dark-mode .button button { background-color: #21262d; color: #c9d1d9 !important; }
@@ -633,56 +644,230 @@ body.dark-mode .update-item { border-color: #30363d; }
 body.dark-mode .update-date { color: #8b949e; }
 body.dark-mode #sideNav { background-color: #161b22 !important; }
 
-/* Konami terminal easter egg */
-#konami-overlay {
+/* Interactive Compiler Command Palette & Konami Terminal */
+#cmd-palette-overlay {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.82);
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(3px);
   z-index: 9999;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
+  padding: clamp(1rem, 8vh, 4.5rem) 1rem 1rem;
 }
-#konami-overlay.kt-active { display: flex; }
+
+#cmd-palette-overlay.kt-active {
+  display: flex;
+}
+
 .kt-box {
   background: #0d1117;
   border: 1px solid #30363d;
-  border-radius: 8px;
-  width: min(700px, 92vw);
-  max-height: 80vh;
+  border-radius: 10px;
+  width: min(700px, 94vw);
+  max-height: 82vh;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   color: #c9d1d9;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
 }
+
 .kt-bar {
   background: #161b22;
   border-bottom: 1px solid #30363d;
-  padding: 0.5rem 1rem;
+  padding: 0.55rem 0.9rem;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
+
 .kt-dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
   flex-shrink: 0;
+  border: none;
+  padding: 0;
 }
-.kt-dot.kt-red    { background: #ff5f57; }
+.kt-dot.kt-red    { background: #ff5f57; cursor: pointer; }
 .kt-dot.kt-yellow { background: #febc2e; }
 .kt-dot.kt-green  { background: #28c840; }
+
 .kt-title {
+  margin-left: 0.45rem;
+  font-size: 0.74rem;
+  color: #8b949e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmd-close-btn {
   margin-left: auto;
+  border: none;
+  background: transparent;
+  color: #8b949e;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0.1rem 0.35rem;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.cmd-close-btn:hover {
+  color: #e6edf3;
+  background: #21262d;
+}
+
+.cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #21262d;
+  background: #0d1117;
+}
+
+.cmd-prompt {
+  color: #3fb950;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.cmd-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #e6edf3;
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.cmd-input::placeholder {
+  color: #6e7681;
+}
+
+.cmd-results {
+  overflow-y: auto;
+  max-height: min(52vh, 380px);
+  padding: 0.4rem 0;
+}
+
+.cmd-group-label {
+  padding: 0.45rem 1rem 0.25rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6e7681;
+}
+
+.cmd-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #c9d1d9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.58rem 1rem;
+  min-height: 42px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+.cmd-item:hover,
+.cmd-item.active {
+  background: #1f2937;
+  color: #fff;
+}
+
+.cmd-item-main {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.cmd-item-icon {
+  color: #79c0ff;
+  width: 1rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.cmd-item-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmd-item-hint {
+  font-size: 0.7rem;
+  color: #8b949e;
+  flex-shrink: 0;
+}
+
+.cmd-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: #8b949e;
+}
+
+.cmd-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid #21262d;
+  background: #161b22;
   font-size: 0.72rem;
   color: #8b949e;
 }
+
+.cmd-footer kbd {
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 3px;
+  padding: 0.08rem 0.35rem;
+  font-size: 0.68rem;
+  color: #c9d1d9;
+}
+
+.cmd-footer-terminal {
+  justify-content: space-between;
+}
+
+.cmd-back-btn {
+  border: 1px solid #30363d;
+  background: #21262d;
+  color: #c9d1d9;
+  border-radius: 4px;
+  padding: 0.2rem 0.6rem;
+  font-family: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.cmd-back-btn:hover {
+  background: #30363d;
+  color: #fff;
+}
+
 .kt-body {
   padding: 1rem 1.25rem 1.25rem;
   overflow-y: auto;
   overflow-x: auto;
-  max-height: calc(80vh - 42px);
+  max-height: calc(74vh - 84px);
 }
 .kt-line {
   line-height: 1.65;
@@ -704,8 +889,9 @@ body.dark-mode #sideNav { background-color: #161b22 !important; }
 }
 @keyframes kt-blink { 50% { opacity: 0; } }
 
-/* Dark mode toggle button */
-#dark-mode-toggle {
+/* Sidebar buttons (dark mode + command palette) */
+#dark-mode-toggle,
+#cmd-palette-toggle {
   background: transparent;
   border: none;
   font-family: inherit;
@@ -714,12 +900,16 @@ body.dark-mode #sideNav { background-color: #161b22 !important; }
   text-align: left;
   padding: 0.5rem 0;
 }
+
 @media (min-width: 992px) {
-  #dark-mode-toggle {
+  #dark-mode-toggle,
+  #cmd-palette-toggle {
     text-align: center;
   }
 }
-#dark-mode-toggle:focus:not(:focus-visible) {
+
+#dark-mode-toggle:focus:not(:focus-visible),
+#cmd-palette-toggle:focus:not(:focus-visible) {
   outline: none;
   box-shadow: none;
 }
@@ -747,7 +937,7 @@ body.dark-mode #sideNav { background-color: #161b22 !important; }
 @media print {
   #sideNav,
   #scroll-progress,
-  #konami-overlay,
+  #cmd-palette-overlay,
   .pub-controls,
   #show-more-btn,
   .cv-cta,
