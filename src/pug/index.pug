@@ -136,11 +136,13 @@ html(lang='en')
                             .subheading.mb-2 Senior Software Engineer @ Google
                             .hero-location.mb-1 Mountain View, CA
                             .stats-row.mb-3
-                                span.stat-item 13 papers
+                                span#stat-papers.stat-item 13 papers
                                 span.stat-sep ·
-                                span.stat-item 25 countries
+                                span#stat-countries.stat-item 25 countries
                                 span.stat-sep ·
-                                span.stat-item 60 cities
+                                span#stat-cities.stat-item 60 cities
+                                span.stat-sep ·
+                                span#stat-parks.stat-item 5 national parks
                             .social-icons
                                 a.social-icon(href='https://www.linkedin.com/in/sharjeel-khan/', aria-label='LinkedIn')
                                     i.fab.fa-linkedin-in(aria-hidden='true')
@@ -354,7 +356,7 @@ html(lang='en')
 
                             p
                                 | Outside of work, I enjoy video games (currently Dark Souls Trilogy), TV shows (currently Avatar: Seven Havens), manga (One Piece), and trying new restaurants.
-                                | I also love to travel — I have visited 25 countries and over 60 cities.
+                                | I also love to travel — I have visited #[span.js-country-count 25] countries and #[span.js-city-count 60] cities.
                                 | My most recent trips took me across the United States for the FIFA World Cup 2026.
 
                             .mt-4.button.cv-cta
@@ -1034,28 +1036,40 @@ html(lang='en')
             // Travel
             section#travel.resume-section
                 .resume-section-content.reveal
-                    h2.mb-2 Travel
+                    .d-flex.flex-column.flex-sm-row.justify-content-between.align-items-sm-baseline.gap-2.mb-3
+                        h2.mb-0 Travel
+                        #travel-stats.travel-stats 25 countries · 60 cities · 5 national parks
 
                     #chartdiv
-                    .map-legend
-                        .legend-item
-                            .legend-dot(style='background:#5b8dd9')
+                    .map-legend(role='group', aria-label='Filter and zoom travel map by region')
+                        button.region-chip(type='button', data-region='na', aria-pressed='false')
+                            span.legend-dot(style='background:#5b8dd9')
                             span North America
-                        .legend-item
-                            .legend-dot(style='background:#e07b39')
+                            span.region-count
+                        button.region-chip(type='button', data-region='eu', aria-pressed='false')
+                            span.legend-dot(style='background:#e07b39')
                             span Europe
-                        .legend-item
-                            .legend-dot(style='background:#2cc4a8')
+                            span.region-count
+                        button.region-chip(type='button', data-region='ap', aria-pressed='false')
+                            span.legend-dot(style='background:#2cc4a8')
                             span Asia / Pacific
-                        .legend-item
-                            .legend-dot(style='background:#e74c3c')
+                            span.region-count
+                        button.region-chip(type='button', data-region='af', aria-pressed='false')
+                            span.legend-dot(style='background:#e74c3c')
                             span Africa
-                        .legend-item
-                            .legend-dot(style='background:#a78bfa')
+                            span.region-count
+                        button.region-chip(type='button', data-region='me', aria-pressed='false')
+                            span.legend-dot(style='background:#a78bfa')
                             span Middle East
-                        .legend-item
-                            .legend-triangle
-                            span National Park
+                            span.region-count
+                        button.region-chip(type='button', data-region='parks', aria-pressed='false')
+                            span.legend-triangle
+                            span National Parks
+                            span.region-count
+                        button#map-reset-btn.region-chip.region-chip-reset.d-none(type='button')
+                            i.fas.fa-globe-americas(aria-hidden='true')
+                            span World View
+                    #region-places.region-places.d-none(aria-live='polite')
 
 
 

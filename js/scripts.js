@@ -404,244 +404,473 @@ window.addEventListener("DOMContentLoaded", (event) => {
   })();
   // ────────────────────────────────────────────────────────────────────────
 
-  am4core.ready(function () {
-    // Themes begin
-    am4core.useTheme(am4themes_animated);
-    // Themes end
+  // ── Travel Data, Auto-Computed Stats & Interactive Region Explorer ─────
+  const C = {
+    na: "#5b8dd9",
+    eu: "#e07b39",
+    ap: "#2cc4a8",
+    af: "#e74c3c",
+    me: "#a78bfa",
+  };
 
-    // Create map instance
-    var chart = am4core.create("chartdiv", am4maps.MapChart);
-    chart.responsive.enabled = true;
+  const PARKS = [
+    { title: "Kings Canyon National Park", latitude: 36.8879, longitude: -118.5551, region: "parks" },
+    { title: "Lassen Volcanic National Park", latitude: 40.4977, longitude: -121.4207, region: "parks" },
+    { title: "Pinnacles National Park", latitude: 36.4906, longitude: -121.1825, region: "parks" },
+    { title: "Sequoia National Park", latitude: 36.4864, longitude: -118.5658, region: "parks" },
+    { title: "Yosemite National Park", latitude: 37.8651, longitude: -119.5383, region: "parks" },
+  ];
 
-    // Set map definition
-    chart.geodata = am4geodata_worldLow;
+  const CITIES = [
+    /* North America */
+    { title: "Vancouver, BC, Canada", latitude: 49.2827, longitude: -123.1207, region: "na", country: "Canada", fill: C.na },
+    { title: "Washington, D.C., USA", latitude: 38.8921, longitude: -77.0241, region: "na", country: "USA", fill: C.na },
+    { title: "Alexandria, Virginia, USA", latitude: 38.8048, longitude: -77.0469, region: "na", country: "USA", fill: C.na },
+    { title: "Philadelphia, PA, USA", latitude: 39.952583, longitude: -75.165222, region: "na", country: "USA", fill: C.na },
+    { title: "Pittsburgh, PA, USA", latitude: 40.440624, longitude: -79.995888, region: "na", country: "USA", fill: C.na },
+    { title: "Chicago, IL, USA", latitude: 41.878113, longitude: -87.629799, region: "na", country: "USA", fill: C.na },
+    { title: "Boston, MA, USA", latitude: 42.360081, longitude: -71.058884, region: "na", country: "USA", fill: C.na },
+    { title: "New York, NY, USA", latitude: 40.712776, longitude: -74.005974, region: "na", country: "USA", fill: C.na },
+    { title: "Buffalo, NY, USA", latitude: 42.886448, longitude: -78.878372, region: "na", country: "USA", fill: C.na },
+    { title: "Atlanta, GA, USA", latitude: 33.748997, longitude: -84.387985, region: "na", country: "USA", fill: C.na },
+    { title: "Miami, FL, USA", latitude: 25.761681, longitude: -80.191788, region: "na", country: "USA", fill: C.na },
+    { title: "Orlando, FL, USA", latitude: 28.538336, longitude: -81.379234, region: "na", country: "USA", fill: C.na },
+    { title: "Richmond, VA, USA", latitude: 37.540726, longitude: -77.43605, region: "na", country: "USA", fill: C.na },
+    { title: "Stamford, CT, USA", latitude: 41.053429, longitude: -73.538734, region: "na", country: "USA", fill: C.na },
+    { title: "San Francisco, CA, USA", latitude: 37.775, longitude: -122.419, region: "na", country: "USA", fill: C.na },
+    { title: "Mountain View, CA, USA", latitude: 37.39, longitude: -122.0812, region: "na", country: "USA", fill: C.na },
+    { title: "San Diego, CA, USA", latitude: 32.716, longitude: -117.16, region: "na", country: "USA", fill: C.na },
+    { title: "Irvine, CA, USA", latitude: 33.6846, longitude: -117.8265, region: "na", country: "USA", fill: C.na },
+    { title: "Los Angeles, CA, USA", latitude: 34.052, longitude: -118.244, region: "na", country: "USA", fill: C.na },
+    { title: "Las Vegas, NV, USA", latitude: 36.17, longitude: -115.14, region: "na", country: "USA", fill: C.na },
+    { title: "Seattle, WA, USA", latitude: 47.608, longitude: -122.332, region: "na", country: "USA", fill: C.na },
+    { title: "Portland, OR, USA", latitude: 45.515, longitude: -122.678, region: "na", country: "USA", fill: C.na },
+    { title: "Dallas, TX, USA", latitude: 32.7767, longitude: -96.797, region: "na", country: "USA", fill: C.na },
+    { title: "Houston, TX, USA", latitude: 29.7604, longitude: -95.3698, region: "na", country: "USA", fill: C.na },
 
-    // Set projection
-    chart.projection = new am4maps.projections.Miller();
+    /* Europe */
+    { title: "Vienna, Austria", latitude: 48.2092, longitude: 16.3728, region: "eu", country: "Austria", fill: C.eu },
+    { title: "Paris, France", latitude: 48.8567, longitude: 2.351, region: "eu", country: "France", fill: C.eu },
+    { title: "Berlin, Germany", latitude: 52.5235, longitude: 13.4115, region: "eu", country: "Germany", fill: C.eu },
+    { title: "Frankfurt, Germany", latitude: 50.1109, longitude: 8.6821, region: "eu", country: "Germany", fill: C.eu },
+    { title: "Rome, Italy", latitude: 41.8955, longitude: 12.4823, region: "eu", country: "Italy", fill: C.eu },
+    { title: "Amsterdam, Netherlands", latitude: 52.3738, longitude: 4.891, region: "eu", country: "Netherlands", fill: C.eu },
+    { title: "Oslo, Norway", latitude: 59.9138, longitude: 10.7387, region: "eu", country: "Norway", fill: C.eu },
+    { title: "Sunndalsora, Norway", latitude: 62.6735, longitude: 8.5661, region: "eu", country: "Norway", fill: C.eu },
+    { title: "Stockholm, Sweden", latitude: 59.3328, longitude: 18.0645, region: "eu", country: "Sweden", fill: C.eu },
+    { title: "Kyiv, Ukraine", latitude: 50.4422, longitude: 30.5367, region: "eu", country: "Ukraine", fill: C.eu },
+    { title: "Lviv, Ukraine", latitude: 49.839684, longitude: 24.029716, region: "eu", country: "Ukraine", fill: C.eu },
+    { title: "Istanbul, Turkey", latitude: 41.0082, longitude: 28.9784, region: "eu", country: "Turkey", fill: C.eu },
+    { title: "Ephesus, Turkey", latitude: 37.9484, longitude: 27.3681, region: "eu", country: "Turkey", fill: C.eu },
+    { title: "Cappadocia, Turkey", latitude: 38.640388, longitude: 34.846306, region: "eu", country: "Turkey", fill: C.eu },
 
-    // Series for World map
-    var worldSeries = chart.series.push(new am4maps.MapPolygonSeries());
-    worldSeries.exclude = ["AQ"];
-    worldSeries.useGeodata = true;
+    /* Africa */
+    { title: "Addis Ababa, Ethiopia", latitude: 9.0084, longitude: 38.7575, region: "af", country: "Ethiopia", fill: C.af },
 
-    var polygonTemplate = worldSeries.mapPolygons.template;
-    polygonTemplate.nonScalingStroke = true;
-    polygonTemplate.tooltipText = "{name}";
-    polygonTemplate.cursorOverStyle = am4core.MouseCursorStyle.pointer;
+    /* Asia / Pacific */
+    { title: "Tokyo, Japan", latitude: 35.6785, longitude: 139.6823, region: "ap", country: "Japan", fill: C.ap },
+    { title: "Osaka, Japan", latitude: 34.693737, longitude: 135.502167, region: "ap", country: "Japan", fill: C.ap },
+    { title: "Kyoto, Japan", latitude: 35.011635, longitude: 135.768036, region: "ap", country: "Japan", fill: C.ap },
+    { title: "Hiroshima, Japan", latitude: 34.385204, longitude: 132.455292, region: "ap", country: "Japan", fill: C.ap },
+    { title: "Nara, Japan", latitude: 34.685085, longitude: 135.804993, region: "ap", country: "Japan", fill: C.ap },
+    { title: "Hong Kong", latitude: 22.396427, longitude: 114.109497, region: "ap", country: "Hong Kong", fill: C.ap },
+    { title: "Sydney, Australia", latitude: -33.86882, longitude: 151.20929, region: "ap", country: "Australia", fill: C.ap },
+    { title: "Singapore", latitude: 1.2894, longitude: 103.85, region: "ap", country: "Singapore", fill: C.ap },
+    { title: "Kuala Lumpur, Malaysia", latitude: 3.15443, longitude: 101.715103, region: "ap", country: "Malaysia", fill: C.ap },
+    { title: "Bali, Indonesia", latitude: -8.340539, longitude: 115.091949, region: "ap", country: "Indonesia", fill: C.ap },
+    { title: "Bangkok, Thailand", latitude: 13.7573, longitude: 100.502, region: "ap", country: "Thailand", fill: C.ap },
+    { title: "Phuket, Thailand", latitude: 7.951933, longitude: 98.338089, region: "ap", country: "Thailand", fill: C.ap },
+    { title: "Hyderabad, India", latitude: 17.385, longitude: 78.4867, region: "ap", country: "India", fill: C.ap },
+    { title: "Ahmedabad, India", latitude: 23.0225, longitude: 72.5714, region: "ap", country: "India", fill: C.ap },
 
-    var worldHoverState = polygonTemplate.states.create("hover");
-    worldHoverState.properties.fill = am4core.color("#adb5bd");
+    /* Middle East */
+    { title: "Abu Dhabi, UAE", latitude: 24.4764, longitude: 54.3705, region: "me", country: "UAE", fill: C.me },
+    { title: "Dubai, UAE", latitude: 25.2048, longitude: 55.2708, region: "me", country: "UAE", fill: C.me },
+    { title: "Muscat, Oman", latitude: 23.6086, longitude: 58.5922, region: "me", country: "Oman", fill: C.me },
+    { title: "Doha, Qatar", latitude: 25.2948, longitude: 51.5082, region: "me", country: "Qatar", fill: C.me },
+    { title: "Kuwait City, Kuwait", latitude: 29.3721, longitude: 47.9824, region: "me", country: "Kuwait", fill: C.me },
+    { title: "Riyadh, Saudi Arabia", latitude: 24.6748, longitude: 46.6977, region: "me", country: "Saudi Arabia", fill: C.me },
+    { title: "Jeddah, Saudi Arabia", latitude: 21.485811, longitude: 39.192505, region: "me", country: "Saudi Arabia", fill: C.me },
+  ];
 
-    var worldActiveState = polygonTemplate.states.create("active");
-    worldActiveState.properties.fill = am4core.color("#6e89d4");
+  const REGION_META = {
+    na: { label: "North America", center: { latitude: 39.5, longitude: -98 }, zoom: 2.3 },
+    eu: { label: "Europe", center: { latitude: 49.5, longitude: 17 }, zoom: 3.1 },
+    ap: { label: "Asia / Pacific", center: { latitude: 12, longitude: 112 }, zoom: 2.2 },
+    af: { label: "Africa", center: { latitude: 9, longitude: 38.75 }, zoom: 3.6 },
+    me: { label: "Middle East", center: { latitude: 24.8, longitude: 49.5 }, zoom: 4.3 },
+    parks: { label: "National Parks", center: { latitude: 38.2, longitude: -119.8 }, zoom: 7.5 },
+  };
 
-    // Series for United States map
-    var usaSeries = chart.series.push(new am4maps.MapPolygonSeries());
-    usaSeries.geodata = am4geodata_usaLow;
+  const uniqueCountries = new Set(CITIES.map((c) => c.country));
+  const SITE_STATS = {
+    papers: publishedPaperCount,
+    totalPubs: pubEntries.length,
+    countries: uniqueCountries.size,
+    cities: CITIES.length,
+    parks: PARKS.length,
+  };
 
-    var usPolygonTemplate = usaSeries.mapPolygons.template;
-    usPolygonTemplate.nonScalingStroke = true;
-    usPolygonTemplate.tooltipText = "{name}";
-    usPolygonTemplate.cursorOverStyle = am4core.MouseCursorStyle.pointer;
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setText("stat-papers", `${SITE_STATS.papers} papers`);
+  setText("stat-countries", `${SITE_STATS.countries} countries`);
+  setText("stat-cities", `${SITE_STATS.cities} cities`);
+  setText("stat-parks", `${SITE_STATS.parks} national parks`);
+  setText(
+    "travel-stats",
+    `${SITE_STATS.countries} countries · ${SITE_STATS.cities} cities · ${SITE_STATS.parks} national parks`
+  );
+  document
+    .querySelectorAll(".js-country-count")
+    .forEach((el) => (el.textContent = String(SITE_STATS.countries)));
+  document
+    .querySelectorAll(".js-city-count")
+    .forEach((el) => (el.textContent = String(SITE_STATS.cities)));
 
-    var usHoverState = usPolygonTemplate.states.create("hover");
-    usHoverState.properties.fill = am4core.color("#c5cbd3");
+  const getPlacesByRegion = (regionKey) =>
+    regionKey === "parks"
+      ? PARKS
+      : CITIES.filter((c) => c.region === regionKey);
 
-    var usActiveState = usPolygonTemplate.states.create("active");
-    usActiveState.properties.fill = am4core.color("#6e89d4");
-
-    // Click-to-zoom on countries/states
-    var selectedPolygon = null;
-    function handlePolygonHit(ev) {
-      var target = ev.target;
-      if (selectedPolygon === target) {
-        chart.goHome(800);
-        target.isActive = false;
-        selectedPolygon = null;
-      } else {
-        if (selectedPolygon) selectedPolygon.isActive = false;
-        chart.zoomToMapObject(target, 3, true, 800);
-        target.isActive = true;
-        selectedPolygon = target;
-      }
+  const regionChips = Array.from(
+    document.querySelectorAll(".region-chip[data-region]")
+  );
+  regionChips.forEach((chip) => {
+    const regionKey = chip.dataset.region;
+    const countSpan = chip.querySelector(".region-count");
+    if (countSpan) {
+      countSpan.textContent = String(getPlacesByRegion(regionKey).length);
     }
-    polygonTemplate.events.on("hit", handlePolygonHit);
-    usPolygonTemplate.events.on("hit", handlePolygonHit);
+  });
 
-    // Add image series (cities)
-    var imageSeries = chart.series.push(new am4maps.MapImageSeries());
-    var imageSeriesTemplate = imageSeries.mapImages.template;
-    var circle = imageSeriesTemplate.createChild(am4core.Sprite);
-    circle.scale = 0.5;
-    circle.path =
-      "M9,0C5.686,0 3,2.686 3,6c0,4.5 6,12 6,12s6-7.5 6-12C15,2.686 12.314,0 9,0z M9,8.5c-1.381,0-2.5-1.119-2.5-2.5s1.119-2.5 2.5-2.5 2.5,1.119 2.5,2.5S10.381,8.5 9,8.5z";
-    circle.propertyFields.fill = "fill";
+  let mapChart = null;
+  let mapImageSeries = null;
+  let mapParkSeries = null;
+  let mapInitialized = false;
+  let pendingMapAction = null;
+  let activeRegion = null;
+  let selectedPolygon = null;
 
-    imageSeriesTemplate.propertyFields.latitude = "latitude";
-    imageSeriesTemplate.propertyFields.longitude = "longitude";
-    imageSeriesTemplate.horizontalCenter = "middle";
-    imageSeriesTemplate.verticalCenter = "middle";
-    imageSeriesTemplate.align = "center";
-    imageSeriesTemplate.valign = "middle";
-    imageSeriesTemplate.width = 8;
-    imageSeriesTemplate.height = 8;
-    imageSeriesTemplate.nonScaling = true;
-    imageSeriesTemplate.tooltipText = "{title}";
-    imageSeriesTemplate.fill = am4core.color("#ffffff");
-    imageSeriesTemplate.background.fillOpacity = 0;
-    imageSeriesTemplate.background.fill = am4core.color("#ffffff");
-    imageSeriesTemplate.setStateOnChildren = true;
-    imageSeriesTemplate.states.create("hover");
+  const regionPlacesBox = document.getElementById("region-places");
+  const mapResetBtn = document.getElementById("map-reset-btn");
 
-    // National Parks series
-    var parkSeries = chart.series.push(new am4maps.MapImageSeries());
-    var parkTemplate = parkSeries.mapImages.template;
-    var triangle = parkTemplate.createChild(am4core.Sprite);
-    triangle.scale = 0.5;
-    triangle.fill = am4core.color("#3a9e4f");
-    triangle.path = "M0,-10 L8.66,5 L-8.66,5 Z";
-
-    parkTemplate.propertyFields.latitude = "latitude";
-    parkTemplate.propertyFields.longitude = "longitude";
-    parkTemplate.horizontalCenter = "middle";
-    parkTemplate.verticalCenter = "middle";
-    parkTemplate.align = "center";
-    parkTemplate.valign = "middle";
-    parkTemplate.width = 10;
-    parkTemplate.height = 10;
-    parkTemplate.nonScaling = true;
-    parkTemplate.tooltipText = "{title}";
-    parkTemplate.background.fillOpacity = 0;
-    parkTemplate.setStateOnChildren = true;
-    parkTemplate.states.create("hover");
-
-    parkSeries.data = [
-      { title: "Kings Canyon National Park", latitude: 36.8879, longitude: -118.5551 },
-      { title: "Lassen Volcanic National Park", latitude: 40.4977, longitude: -121.4207 },
-      { title: "Pinnacles National Park", latitude: 36.4906, longitude: -121.1825 },
-      { title: "Sequoia National Park", latitude: 36.4864, longitude: -118.5658 },
-      { title: "Yosemite National Park", latitude: 37.8651, longitude: -119.5383 },
-    ];
-
-    // Region fill colors
-    var C = { na: "#5b8dd9", eu: "#e07b39", ap: "#2cc4a8", af: "#e74c3c", me: "#a78bfa" };
-
-    imageSeries.data = [
-      /* North America */
-      { title: "Vancouver, BC, Canada", latitude: 49.2827, longitude: -123.1207, fill: C.na },
-      { title: "Washington, D.C., USA", latitude: 38.8921, longitude: -77.0241, fill: C.na },
-      { title: "Alexandria, Virginia, USA", latitude: 38.8048, longitude: -77.0469, fill: C.na },
-      { title: "Philadelphia, PA, USA", latitude: 39.952583, longitude: -75.165222, fill: C.na },
-      { title: "Pittsburgh, PA, USA", latitude: 40.440624, longitude: -79.995888, fill: C.na },
-      { title: "Chicago, IL, USA", latitude: 41.878113, longitude: -87.629799, fill: C.na },
-      { title: "Boston, MA, USA", latitude: 42.360081, longitude: -71.058884, fill: C.na },
-      { title: "New York, NY, USA", latitude: 40.712776, longitude: -74.005974, fill: C.na },
-      { title: "Buffalo, NY, USA", latitude: 42.886448, longitude: -78.878372, fill: C.na },
-      { title: "Atlanta, GA, USA", latitude: 33.748997, longitude: -84.387985, fill: C.na },
-      { title: "Miami, FL, USA", latitude: 25.761681, longitude: -80.191788, fill: C.na },
-      { title: "Orlando, FL, USA", latitude: 28.538336, longitude: -81.379234, fill: C.na },
-      { title: "Richmond, VA, USA", latitude: 37.540726, longitude: -77.43605, fill: C.na },
-      { title: "Stamford, CT, USA", latitude: 41.053429, longitude: -73.538734, fill: C.na },
-      { title: "San Francisco, CA, USA", latitude: 37.775, longitude: -122.419, fill: C.na },
-      { title: "Mountain View, CA, USA", latitude: 37.39, longitude: -122.0812, fill: C.na },
-      { title: "San Diego, CA, USA", latitude: 32.716, longitude: -117.16, fill: C.na },
-      { title: "Los Angeles, CA, USA", latitude: 34.052, longitude: -118.244, fill: C.na },
-      { title: "Las Vegas, NV, USA", latitude: 36.17, longitude: -115.14, fill: C.na },
-      { title: "Seattle, WA, USA", latitude: 47.608, longitude: -122.332, fill: C.na },
-      { title: "Portland, OR, USA", latitude: 45.515, longitude: -122.678, fill: C.na },
-      { title: "Dallas, TX, USA", latitude: 32.7767, longitude: -96.797, fill: C.na },
-      { title: "Houston, TX, USA", latitude: 29.7604, longitude: -95.3698, fill: C.na },
-
-      /* Europe */
-      { title: "Vienna, Austria", latitude: 48.2092, longitude: 16.3728, fill: C.eu },
-      { title: "Paris, France", latitude: 48.8567, longitude: 2.351, fill: C.eu },
-      { title: "Berlin, Germany", latitude: 52.5235, longitude: 13.4115, fill: C.eu },
-      { title: "Frankfurt, Germany", latitude: 50.1109, longitude: 8.6821, fill: C.eu },
-      { title: "Rome, Italy", latitude: 41.8955, longitude: 12.4823, fill: C.eu },
-      { title: "Amsterdam, Netherlands", latitude: 52.3738, longitude: 4.891, fill: C.eu },
-      { title: "Oslo, Norway", latitude: 59.9138, longitude: 10.7387, fill: C.eu },
-      { title: "Sunndalsora, Norway", latitude: 62.6735, longitude: 8.5661, fill: C.eu },
-      { title: "Stockholm, Sweden", latitude: 59.3328, longitude: 18.0645, fill: C.eu },
-      { title: "Kyiv, Ukraine", latitude: 50.4422, longitude: 30.5367, fill: C.eu },
-      { title: "Lviv, Ukraine", latitude: 49.839684, longitude: 24.029716, fill: C.eu },
-      { title: "Istanbul, Turkey", latitude: 41.0082, longitude: 28.9784, fill: C.eu },
-      { title: "Ephesus, Turkey", latitude: 37.9484, longitude: 27.3681, fill: C.eu },
-      { title: "Cappadocia, Turkey", latitude: 38.640388, longitude: 34.846306, fill: C.eu },
-
-      /* Africa */
-      { title: "Addis Ababa, Ethiopia", latitude: 9.0084, longitude: 38.7575, fill: C.af },
-
-      /* Asia / Pacific */
-      { title: "Tokyo, Japan", latitude: 35.6785, longitude: 139.6823, fill: C.ap },
-      { title: "Osaka, Japan", latitude: 34.693737, longitude: 135.502167, fill: C.ap },
-      { title: "Kyoto, Japan", latitude: 35.011635, longitude: 135.768036, fill: C.ap },
-      { title: "Hiroshima, Japan", latitude: 34.385204, longitude: 132.455292, fill: C.ap },
-      { title: "Nara, Japan", latitude: 34.685085, longitude: 135.804993, fill: C.ap },
-      { title: "Hong Kong", latitude: 22.396427, longitude: 114.109497, fill: C.ap },
-      { title: "Sydney, Australia", latitude: -33.86882, longitude: 151.20929, fill: C.ap },
-      { title: "Singapore", latitude: 1.2894, longitude: 103.85, fill: C.ap },
-      { title: "Kuala Lumpur, Malaysia", latitude: 3.15443, longitude: 101.715103, fill: C.ap },
-      { title: "Bali, Indonesia", latitude: -8.340539, longitude: 115.091949, fill: C.ap },
-      { title: "Bangkok, Thailand", latitude: 13.7573, longitude: 100.502, fill: C.ap },
-      { title: "Phuket, Thailand", latitude: 7.951933, longitude: 98.338089, fill: C.ap },
-      { title: "Hyderabad, India", latitude: 17.385, longitude: 78.4867, fill: C.ap },
-      { title: "Ahmedabad, India", latitude: 23.0225, longitude: 72.5714, fill: C.ap },
-
-      /* Middle East */
-      { title: "Abu Dhabi, UAE", latitude: 24.4764, longitude: 54.3705, fill: C.me },
-      { title: "Dubai, UAE", latitude: 25.2048, longitude: 55.2708, fill: C.me },
-      { title: "Muscat, Oman", latitude: 23.6086, longitude: 58.5922, fill: C.me },
-      { title: "Doha, Qatar", latitude: 25.2948, longitude: 51.5082, fill: C.me },
-      { title: "Kuwait City, Kuwait", latitude: 29.3721, longitude: 47.9824, fill: C.me },
-      { title: "Riyadh, Saudi Arabia", latitude: 24.6748, longitude: 46.6977, fill: C.me },
-      { title: "Jeddah, Saudi Arabia", latitude: 21.485811, longitude: 39.192505, fill: C.me },
-    ];
-
-    function applyMapTheme(isDark) {
-      if (isDark) {
-        chart.background.fill = am4core.color("#161b22");
-        chart.background.fillOpacity = 1;
-        worldSeries.mapPolygons.template.fill = am4core.color("#21262d");
-        worldSeries.mapPolygons.template.stroke = am4core.color("#30363d");
-        worldSeries.mapPolygons.each(function(p) {
-          if (!p.isActive) { p.fill = am4core.color("#21262d"); }
-          p.stroke = am4core.color("#30363d");
-        });
-        worldHoverState.properties.fill = am4core.color("#3a4555");
-        usaSeries.mapPolygons.template.fill = am4core.color("#1c2128");
-        usaSeries.mapPolygons.template.stroke = am4core.color("#30363d");
-        usaSeries.mapPolygons.each(function(p) {
-          if (!p.isActive) { p.fill = am4core.color("#1c2128"); }
-          p.stroke = am4core.color("#30363d");
-        });
-        usHoverState.properties.fill = am4core.color("#2d3748");
-      } else {
-        chart.background.fillOpacity = 0;
-        worldSeries.mapPolygons.template.fill = am4core.color("#ced4da");
-        worldSeries.mapPolygons.template.stroke = am4core.color("#adb5bd");
-        worldSeries.mapPolygons.each(function(p) {
-          if (!p.isActive) { p.fill = am4core.color("#ced4da"); }
-          p.stroke = am4core.color("#adb5bd");
-        });
-        worldHoverState.properties.fill = am4core.color("#adb5bd");
-        usaSeries.mapPolygons.template.fill = am4core.color("#c5cbd3");
-        usaSeries.mapPolygons.template.stroke = am4core.color("#adb5bd");
-        usaSeries.mapPolygons.each(function(p) {
-          if (!p.isActive) { p.fill = am4core.color("#c5cbd3"); }
-          p.stroke = am4core.color("#adb5bd");
-        });
-        usHoverState.properties.fill = am4core.color("#c5cbd3");
-      }
-    }
-
-    applyMapTheme(document.body.classList.contains("dark-mode"));
-
-    new MutationObserver(function (mutations) {
-      mutations.forEach(function (m) {
-        if (m.attributeName === "class") {
-          applyMapTheme(document.body.classList.contains("dark-mode"));
+  const focusPlaceOnMap = (place) => {
+    if (!mapChart) return;
+    mapChart.zoomToGeoPoint(
+      { latitude: place.latitude, longitude: place.longitude },
+      place.region === "parks" ? 8.5 : 6.5,
+      true,
+      700
+    );
+    const targetSeries =
+      place.region === "parks" ? mapParkSeries : mapImageSeries;
+    if (targetSeries) {
+      targetSeries.mapImages.each((img) => {
+        if (img.dataItem && img.dataItem.dataContext && img.dataItem.dataContext.title === place.title) {
+          setTimeout(() => img.showTooltip(), 450);
         }
       });
-    }).observe(document.body, { attributes: true });
+    }
+  };
+
+  const renderRegionPlaces = (regionKey) => {
+    if (!regionPlacesBox) return;
+    if (!regionKey) {
+      regionPlacesBox.classList.add("d-none");
+      regionPlacesBox.innerHTML = "";
+      return;
+    }
+
+    const places = getPlacesByRegion(regionKey);
+    const meta = REGION_META[regionKey];
+    const headerLabel = `${meta.label} (${places.length})`;
+
+    regionPlacesBox.innerHTML = "";
+    const header = document.createElement("div");
+    header.className = "region-places-header";
+    header.textContent = headerLabel;
+
+    const list = document.createElement("div");
+    list.className = "region-places-list";
+
+    places.forEach((place) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "place-pill";
+      btn.textContent = place.title;
+      btn.addEventListener("click", () => {
+        list.querySelectorAll(".place-pill").forEach((p) =>
+          p.classList.remove("active")
+        );
+        btn.classList.add("active");
+        ensureMapInit(() => focusPlaceOnMap(place));
+      });
+      list.appendChild(btn);
+    });
+
+    regionPlacesBox.appendChild(header);
+    regionPlacesBox.appendChild(list);
+    regionPlacesBox.classList.remove("d-none");
+  };
+
+  const resetMapView = () => {
+    activeRegion = null;
+    regionChips.forEach((c) => {
+      c.classList.remove("active");
+      c.setAttribute("aria-pressed", "false");
+    });
+    if (mapResetBtn) mapResetBtn.classList.add("d-none");
+    renderRegionPlaces(null);
+    if (selectedPolygon) {
+      selectedPolygon.isActive = false;
+      selectedPolygon = null;
+    }
+    if (mapChart) {
+      mapChart.goHome(800);
+    }
+  };
+
+  const selectRegion = (regionKey, toggleIfSame = true) => {
+    if (toggleIfSame && activeRegion === regionKey) {
+      resetMapView();
+      return;
+    }
+    activeRegion = regionKey;
+    regionChips.forEach((c) => {
+      const isCurrent = c.dataset.region === regionKey;
+      c.classList.toggle("active", isCurrent);
+      c.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+    });
+    if (mapResetBtn) mapResetBtn.classList.remove("d-none");
+    renderRegionPlaces(regionKey);
+
+    const meta = REGION_META[regionKey];
+    if (meta) {
+      ensureMapInit(() => {
+        if (selectedPolygon) {
+          selectedPolygon.isActive = false;
+          selectedPolygon = null;
+        }
+        mapChart.zoomToGeoPoint(meta.center, meta.zoom, true, 800);
+      });
+    }
+  };
+
+  regionChips.forEach((chip) => {
+    chip.addEventListener("click", () => selectRegion(chip.dataset.region, true));
   });
+
+  if (mapResetBtn) {
+    mapResetBtn.addEventListener("click", resetMapView);
+  }
+
+  function initMap() {
+    if (mapInitialized || typeof am4core === "undefined") return;
+    mapInitialized = true;
+
+    am4core.ready(function () {
+      am4core.useTheme(am4themes_animated);
+
+      var chart = am4core.create("chartdiv", am4maps.MapChart);
+      mapChart = chart;
+      chart.responsive.enabled = true;
+      chart.chartContainer.wheelable = false;
+      chart.geodata = am4geodata_worldLow;
+      chart.projection = new am4maps.projections.Miller();
+
+      chart.zoomControl = new am4maps.ZoomControl();
+      chart.zoomControl.align = "right";
+      chart.zoomControl.valign = "bottom";
+      chart.zoomControl.marginRight = 10;
+      chart.zoomControl.marginBottom = 10;
+      var homeBtn = new am4core.Button();
+      homeBtn.events.on("hit", resetMapView);
+      homeBtn.icon = new am4core.Sprite();
+      homeBtn.padding(7, 5, 7, 5);
+      homeBtn.width = 30;
+      homeBtn.icon.path =
+        "M16,8 L14,8 L14,16 L10,16 L10,10 L6,10 L6,16 L2,16 L2,8 L0,8 L8,0 L16,8 Z M16,8";
+      homeBtn.marginBottom = 10;
+      homeBtn.parent = chart.zoomControl;
+      homeBtn.insertBefore(chart.zoomControl.plusButton);
+
+      var worldSeries = chart.series.push(new am4maps.MapPolygonSeries());
+      worldSeries.exclude = ["AQ"];
+      worldSeries.useGeodata = true;
+
+      var polygonTemplate = worldSeries.mapPolygons.template;
+      polygonTemplate.nonScalingStroke = true;
+      polygonTemplate.tooltipText = "{name}";
+      polygonTemplate.cursorOverStyle = am4core.MouseCursorStyle.pointer;
+
+      var worldHoverState = polygonTemplate.states.create("hover");
+      worldHoverState.properties.fill = am4core.color("#adb5bd");
+
+      var worldActiveState = polygonTemplate.states.create("active");
+      worldActiveState.properties.fill = am4core.color("#6e89d4");
+
+      var usaSeries = chart.series.push(new am4maps.MapPolygonSeries());
+      usaSeries.geodata = am4geodata_usaLow;
+
+      var usPolygonTemplate = usaSeries.mapPolygons.template;
+      usPolygonTemplate.nonScalingStroke = true;
+      usPolygonTemplate.tooltipText = "{name}";
+      usPolygonTemplate.cursorOverStyle = am4core.MouseCursorStyle.pointer;
+
+      var usHoverState = usPolygonTemplate.states.create("hover");
+      usHoverState.properties.fill = am4core.color("#c5cbd3");
+
+      var usActiveState = usPolygonTemplate.states.create("active");
+      usActiveState.properties.fill = am4core.color("#6e89d4");
+
+      function handlePolygonHit(ev) {
+        var target = ev.target;
+        if (selectedPolygon === target) {
+          resetMapView();
+        } else {
+          if (selectedPolygon) selectedPolygon.isActive = false;
+          chart.zoomToMapObject(target, 3, true, 800);
+          target.isActive = true;
+          selectedPolygon = target;
+          if (mapResetBtn) mapResetBtn.classList.remove("d-none");
+        }
+      }
+      polygonTemplate.events.on("hit", handlePolygonHit);
+      usPolygonTemplate.events.on("hit", handlePolygonHit);
+
+      var imageSeries = chart.series.push(new am4maps.MapImageSeries());
+      mapImageSeries = imageSeries;
+      var imageSeriesTemplate = imageSeries.mapImages.template;
+      var circle = imageSeriesTemplate.createChild(am4core.Sprite);
+      circle.scale = 0.55;
+      circle.horizontalCenter = "middle";
+      circle.verticalCenter = "middle";
+      circle.path =
+        "M9,0C5.686,0 3,2.686 3,6c0,4.5 6,12 6,12s6-7.5 6-12C15,2.686 12.314,0 9,0z M9,8.5c-1.381,0-2.5-1.119-2.5-2.5s1.119-2.5 2.5-2.5 2.5,1.119 2.5,2.5S10.381,8.5 9,8.5z";
+      circle.propertyFields.fill = "fill";
+
+      imageSeriesTemplate.propertyFields.latitude = "latitude";
+      imageSeriesTemplate.propertyFields.longitude = "longitude";
+      imageSeriesTemplate.horizontalCenter = "middle";
+      imageSeriesTemplate.verticalCenter = "middle";
+      imageSeriesTemplate.align = "center";
+      imageSeriesTemplate.valign = "middle";
+      imageSeriesTemplate.width = 20;
+      imageSeriesTemplate.height = 20;
+      imageSeriesTemplate.nonScaling = true;
+      imageSeriesTemplate.tooltipText = "{title}";
+      imageSeriesTemplate.cursorOverStyle = am4core.MouseCursorStyle.pointer;
+      imageSeriesTemplate.fill = am4core.color("#ffffff");
+      imageSeriesTemplate.background.fillOpacity = 0;
+      imageSeriesTemplate.background.fill = am4core.color("#ffffff");
+      imageSeriesTemplate.setStateOnChildren = true;
+      imageSeriesTemplate.states.create("hover");
+      imageSeries.data = CITIES;
+
+      var parkSeries = chart.series.push(new am4maps.MapImageSeries());
+      mapParkSeries = parkSeries;
+      var parkTemplate = parkSeries.mapImages.template;
+      var triangle = parkTemplate.createChild(am4core.Sprite);
+      triangle.scale = 0.55;
+      triangle.fill = am4core.color("#3a9e4f");
+      triangle.path = "M0,-10 L8.66,5 L-8.66,5 Z";
+
+      parkTemplate.propertyFields.latitude = "latitude";
+      parkTemplate.propertyFields.longitude = "longitude";
+      parkTemplate.horizontalCenter = "middle";
+      parkTemplate.verticalCenter = "middle";
+      parkTemplate.align = "center";
+      parkTemplate.valign = "middle";
+      parkTemplate.width = 20;
+      parkTemplate.height = 20;
+      parkTemplate.nonScaling = true;
+      parkTemplate.tooltipText = "{title}";
+      parkTemplate.cursorOverStyle = am4core.MouseCursorStyle.pointer;
+      parkTemplate.background.fillOpacity = 0;
+      parkTemplate.setStateOnChildren = true;
+      parkTemplate.states.create("hover");
+      parkSeries.data = PARKS;
+
+      function applyMapTheme(isDark) {
+        if (isDark) {
+          chart.background.fill = am4core.color("#161b22");
+          chart.background.fillOpacity = 1;
+          worldSeries.mapPolygons.template.fill = am4core.color("#21262d");
+          worldSeries.mapPolygons.template.stroke = am4core.color("#30363d");
+          worldSeries.mapPolygons.each(function (p) {
+            if (!p.isActive) p.fill = am4core.color("#21262d");
+            p.stroke = am4core.color("#30363d");
+          });
+          worldHoverState.properties.fill = am4core.color("#3a4555");
+          usaSeries.mapPolygons.template.fill = am4core.color("#1c2128");
+          usaSeries.mapPolygons.template.stroke = am4core.color("#30363d");
+          usaSeries.mapPolygons.each(function (p) {
+            if (!p.isActive) p.fill = am4core.color("#1c2128");
+            p.stroke = am4core.color("#30363d");
+          });
+          usHoverState.properties.fill = am4core.color("#2d3748");
+        } else {
+          chart.background.fillOpacity = 0;
+          worldSeries.mapPolygons.template.fill = am4core.color("#ced4da");
+          worldSeries.mapPolygons.template.stroke = am4core.color("#adb5bd");
+          worldSeries.mapPolygons.each(function (p) {
+            if (!p.isActive) p.fill = am4core.color("#ced4da");
+            p.stroke = am4core.color("#adb5bd");
+          });
+          worldHoverState.properties.fill = am4core.color("#adb5bd");
+          usaSeries.mapPolygons.template.fill = am4core.color("#c5cbd3");
+          usaSeries.mapPolygons.template.stroke = am4core.color("#adb5bd");
+          usaSeries.mapPolygons.each(function (p) {
+            if (!p.isActive) p.fill = am4core.color("#c5cbd3");
+            p.stroke = am4core.color("#adb5bd");
+          });
+          usHoverState.properties.fill = am4core.color("#c5cbd3");
+        }
+      }
+
+      applyMapTheme(document.body.classList.contains("dark-mode"));
+
+      new MutationObserver(function (mutations) {
+        mutations.forEach(function (m) {
+          if (m.attributeName === "class") {
+            applyMapTheme(document.body.classList.contains("dark-mode"));
+          }
+        });
+      }).observe(document.body, { attributes: true });
+
+      if (pendingMapAction) {
+        var fn = pendingMapAction;
+        pendingMapAction = null;
+        setTimeout(fn, 150);
+      }
+    });
+  }
+
+  function ensureMapInit(cb) {
+    if (mapChart) {
+      if (cb) cb();
+      return;
+    }
+    if (cb) pendingMapAction = cb;
+    initMap();
+  }
+
+  const travelSection = document.getElementById("travel");
+  if (travelSection && "IntersectionObserver" in window) {
+    const mapObserver = new IntersectionObserver(
+      (entries, obs) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          initMap();
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+    mapObserver.observe(travelSection);
+  } else {
+    initMap();
+  }
 });

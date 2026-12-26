@@ -110,7 +110,7 @@
                             <h1 class="mb-0">Sharjeel Khan</h1>
                             <div class="subheading mb-2">Senior Software Engineer @ Google</div>
                             <div class="hero-location mb-1">Mountain View, CA</div>
-                            <div class="stats-row mb-3"><span class="stat-item">13 papers</span><span class="stat-sep">·</span><span class="stat-item">25 countries</span><span class="stat-sep">·</span><span class="stat-item">60 cities</span></div>
+                            <div class="stats-row mb-3"><span class="stat-item" id="stat-papers">13 papers</span><span class="stat-sep">·</span><span class="stat-item" id="stat-countries">25 countries</span><span class="stat-sep">·</span><span class="stat-item" id="stat-cities">60 cities</span><span class="stat-sep">·</span><span class="stat-item" id="stat-parks">5 national parks</span></div>
                             <div class="social-icons">
                                 <a class="social-icon" href="https://www.linkedin.com/in/sharjeel-khan/" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a><a class="social-icon" href="https://github.com/Sharjeel-Khan" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><a class="social-icon" href="https://scholar.google.com/citations?user=Ww7PDH4AAAAJ&amp;hl=en" aria-label="Google Scholar"><i class="ai ai-google-scholar" aria-hidden="true"></i></a><a class="social-icon" href="https://dblp.uni-trier.de/pers/hd/k/Khan:Sharjeel" aria-label="DBLP"><i class="ai ai-dblp" aria-hidden="true"></i></a>
                             </div>
@@ -279,7 +279,7 @@
                         <div class="flex-grow-1 prose-content">
                             <p>I am a Senior Software Engineer at Google on the Android LLVM Toolchain team. I help maintain and release the Android LLVM Compiler Toolchain to first-party developers and through the Android NDK. I also contribute upstream to LLVM on behalf of Android, landing fixes and features, and co-organize the LLVM Bay Area Monthly Meetup.</p>
                             <p>Previously, I completed my Ph.D. in Computer Science at the Georgia Institute of Technology, advised by <a href="https://www.cc.gatech.edu/people/santosh-pande">Dr. Santosh Pande</a>. My research spanned the intersection of compilers, programming languages, and systems security. Before that, I was a Research Assistant at Carnegie Mellon University with <a href="https://www.cs.cmu.edu/~iliano/">Dr. Iliano Cervesato</a> and <a href="https://www.gisellereis.com/">Dr. Giselle Reis</a>, where I also earned my B.S. in Computer Science.</p>
-                            <p>Outside of work, I enjoy video games (currently Dark Souls Trilogy), TV shows (currently Avatar: Seven Havens), manga (One Piece), and trying new restaurants. I also love to travel — I have visited 25 countries and over 60 cities. My most recent trips took me across the United States for the FIFA World Cup 2026.</p>
+                            <p>Outside of work, I enjoy video games (currently Dark Souls Trilogy), TV shows (currently Avatar: Seven Havens), manga (One Piece), and trying new restaurants. I also love to travel — I have visited <span class="js-country-count">25</span> countries and <span class="js-city-count">60</span> cities. My most recent trips took me across the United States for the FIFA World Cup 2026.</p>
                             <div class="mt-4 button cv-cta">
                                 <a class="btn btn-lg btn-outline" href="assets/files/CV.pdf"><i class="fa fa-file-download me-2" aria-hidden="true"></i>Download CV</a>
                             </div>
@@ -920,34 +920,16 @@
             <!-- Travel-->
             <section class="resume-section" id="travel">
                 <div class="resume-section-content reveal">
-                    <h2 class="mb-2">Travel</h2>
-                    <div id="chartdiv"></div>
-                    <div class="map-legend">
-                        <div class="legend-item">
-                            <div class="legend-dot" style="background: #5b8dd9"></div>
-                            <span>North America</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-dot" style="background: #e07b39"></div>
-                            <span>Europe</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-dot" style="background: #2cc4a8"></div>
-                            <span>Asia / Pacific</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-dot" style="background: #e74c3c"></div>
-                            <span>Africa</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-dot" style="background: #a78bfa"></div>
-                            <span>Middle East</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-triangle"></div>
-                            <span>National Park</span>
-                        </div>
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-baseline gap-2 mb-3">
+                        <h2 class="mb-0">Travel</h2>
+                        <div class="travel-stats" id="travel-stats">25 countries · 60 cities · 5 national parks</div>
                     </div>
+                    <div id="chartdiv"></div>
+                    <div class="map-legend" role="group" aria-label="Filter and zoom travel map by region">
+                        <button class="region-chip" type="button" data-region="na" aria-pressed="false"><span class="legend-dot" style="background: #5b8dd9"></span><span>North America</span><span class="region-count"></span></button><button class="region-chip" type="button" data-region="eu" aria-pressed="false"><span class="legend-dot" style="background: #e07b39"></span><span>Europe</span><span class="region-count"></span></button><button class="region-chip" type="button" data-region="ap" aria-pressed="false"><span class="legend-dot" style="background: #2cc4a8"></span><span>Asia / Pacific</span><span class="region-count"></span></button><button class="region-chip" type="button" data-region="af" aria-pressed="false"><span class="legend-dot" style="background: #e74c3c"></span><span>Africa</span><span class="region-count"></span></button
+                        ><button class="region-chip" type="button" data-region="me" aria-pressed="false"><span class="legend-dot" style="background: #a78bfa"></span><span>Middle East</span><span class="region-count"></span></button><button class="region-chip" type="button" data-region="parks" aria-pressed="false"><span class="legend-triangle"></span><span>National Parks</span><span class="region-count"></span></button><button class="region-chip region-chip-reset d-none" id="map-reset-btn" type="button"><i class="fas fa-globe-americas" aria-hidden="true"></i><span>World View</span></button>
+                    </div>
+                    <div class="region-places d-none" id="region-places" aria-live="polite"></div>
                 </div>
             </section>
             <hr class="m-0" />
