@@ -267,9 +267,6 @@
               <span class="op-bounty op-stretch">3,000,000,000-</span>
             </div>
             <div class="op-footer">
-              <div class="op-fineprint">
-                KONO SAKUHIN HA FICTION DETHUNODE JITSUZAISURU JINBUTSU DANTAI SONOTA NO SOSHIKI TO DOITSU NO MEISHOU GA GEKICHU NI TOUJOU SHITATOSHITEMO JITSUZAI NA MONOTOHA ISSAI MUKANKEI DETH.
-              </div>
               <div class="op-marine"><span class="op-stretch">MARINE</span></div>
             </div>
           </div>
