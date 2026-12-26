@@ -345,7 +345,15 @@
             <section class="resume-section" id="publications">
                 <div class="resume-section-content reveal">
                     <h2 class="mb-4 mb-lg-5">Publications</h2>
-                    <div class="pub-filter mb-4"><button class="btn btn-sm btn-filter active" data-filter="all">All</button><button class="btn btn-sm btn-filter" data-filter="conference">Conference</button><button class="btn btn-sm btn-filter" data-filter="journal">Journal</button><button class="btn btn-sm btn-filter" data-filter="workshop">Workshop</button><button class="btn btn-sm btn-filter" data-filter="preprint">Preprint</button></div>
+                    <div class="pub-controls mb-4">
+                        <div class="pub-search-wrap">
+                            <i class="fas fa-search pub-search-icon" aria-hidden="true"></i><input class="form-control" id="pub-search" type="search" placeholder="Search by title, author, venue, or year..." aria-label="Search publications" autocomplete="off" /><button class="pub-search-clear d-none" id="pub-search-clear" type="button" aria-label="Clear search"><i class="fas fa-times" aria-hidden="true"></i></button>
+                        </div>
+                        <div class="pub-filter">
+                            <button class="btn btn-sm btn-filter active" type="button" data-filter="all">All<span class="filter-count"></span></button><button class="btn btn-sm btn-filter" type="button" data-filter="conference">Conference<span class="filter-count"></span></button><button class="btn btn-sm btn-filter" type="button" data-filter="journal">Journal<span class="filter-count"></span></button><button class="btn btn-sm btn-filter" type="button" data-filter="workshop">Workshop<span class="filter-count"></span></button><button class="btn btn-sm btn-filter" type="button" data-filter="preprint">Preprint<span class="filter-count"></span></button>
+                        </div>
+                        <div class="pub-status" id="pub-status" aria-live="polite"></div>
+                    </div>
                     <div class="pub-list">
                         <div class="pub-item" data-category="journal">
                             <textarea class="bibtex-data" style="display: none">
@@ -901,6 +909,10 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    <div class="pub-empty d-none" id="pub-empty">
+                        <p class="mb-2">No publications match your search.</p>
+                        <button class="btn btn-sm btn-outline-primary" id="pub-reset-btn" type="button">Reset filters</button>
                     </div>
                 </div>
             </section>

@@ -427,12 +427,29 @@ html(lang='en')
                 .resume-section-content.reveal
                     h2.mb-4.mb-lg-5 Publications
 
-                    .pub-filter.mb-4
-                        button.btn.btn-sm.btn-filter.active(data-filter='all') All
-                        button.btn.btn-sm.btn-filter(data-filter='conference') Conference
-                        button.btn.btn-sm.btn-filter(data-filter='journal') Journal
-                        button.btn.btn-sm.btn-filter(data-filter='workshop') Workshop
-                        button.btn.btn-sm.btn-filter(data-filter='preprint') Preprint
+                    .pub-controls.mb-4
+                        .pub-search-wrap
+                            i.fas.fa-search.pub-search-icon(aria-hidden='true')
+                            input#pub-search.form-control(type='search', placeholder='Search by title, author, venue, or year...', aria-label='Search publications', autocomplete='off')
+                            button#pub-search-clear.pub-search-clear.d-none(type='button', aria-label='Clear search')
+                                i.fas.fa-times(aria-hidden='true')
+                        .pub-filter
+                            button.btn.btn-sm.btn-filter.active(type='button', data-filter='all')
+                                | All
+                                span.filter-count
+                            button.btn.btn-sm.btn-filter(type='button', data-filter='conference')
+                                | Conference
+                                span.filter-count
+                            button.btn.btn-sm.btn-filter(type='button', data-filter='journal')
+                                | Journal
+                                span.filter-count
+                            button.btn.btn-sm.btn-filter(type='button', data-filter='workshop')
+                                | Workshop
+                                span.filter-count
+                            button.btn.btn-sm.btn-filter(type='button', data-filter='preprint')
+                                | Preprint
+                                span.filter-count
+                        #pub-status.pub-status(aria-live='polite')
 
                     .pub-list
 
@@ -1006,6 +1023,10 @@ html(lang='en')
                                 .flex-shrink-0.text-md-end
                                     span.badge.pub-badge Preprint
                                     .subheading.text-primary arXiv
+
+                    #pub-empty.pub-empty.d-none
+                        p.mb-2 No publications match your search.
+                        button#pub-reset-btn.btn.btn-sm.btn-outline-primary(type='button') Reset filters
 
             hr.m-0
 

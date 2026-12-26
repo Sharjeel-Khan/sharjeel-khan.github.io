@@ -177,20 +177,133 @@ window.addEventListener("DOMContentLoaded", (event) => {
     });
   }
 
-  // Publication filter
-  const filterBtns = document.querySelectorAll(".btn-filter");
-  const pubItems = document.querySelectorAll(".pub-item");
+  // Publications: live counts, category filter & lightweight search
+  const filterBtns = Array.from(document.querySelectorAll(".btn-filter"));
+  const pubSearchInput = document.getElementById("pub-search");
+  const pubSearchClear = document.getElementById("pub-search-clear");
+  const pubStatus = document.getElementById("pub-status");
+  const pubEmpty = document.getElementById("pub-empty");
+  const pubResetBtn = document.getElementById("pub-reset-btn");
+
+  const pubEntries = Array.from(document.querySelectorAll(".pub-item")).map(
+    (el) => {
+      const subheadings = el.querySelectorAll(".flex-grow-1 > .subheading");
+      const title = subheadings[0] ? subheadings[0].textContent.trim() : "";
+      const authors = subheadings[1] ? subheadings[1].textContent.trim() : "";
+      const venueEl = el.querySelector(".flex-shrink-0 .subheading");
+      const venue = venueEl ? venueEl.textContent.trim() : "";
+      const category = el.dataset.category || "other";
+      return {
+        el,
+        category,
+        title,
+        authors,
+        venue,
+        searchText: `${title} ${authors} ${venue} ${category}`.toLowerCase(),
+      };
+    }
+  );
+
+  const publishedPaperCount = pubEntries.filter(
+    (p) => p.category !== "preprint"
+  ).length;
+  const preprintCount = pubEntries.filter(
+    (p) => p.category === "preprint"
+  ).length;
+
+  let activeCategory = "all";
+  let searchQuery = "";
+
+  const updateFilterCounts = () => {
+    const q = searchQuery.trim().toLowerCase();
+    const matchedBySearch = q
+      ? pubEntries.filter((p) => p.searchText.includes(q))
+      : pubEntries;
+
+    filterBtns.forEach((btn) => {
+      const cat = btn.dataset.filter;
+      const count =
+        cat === "all"
+          ? matchedBySearch.length
+          : matchedBySearch.filter((p) => p.category === cat).length;
+      const countSpan = btn.querySelector(".filter-count");
+      if (countSpan) countSpan.textContent = `(${count})`;
+    });
+  };
+
+  const applyPubFilters = () => {
+    const q = searchQuery.trim().toLowerCase();
+    let visibleCount = 0;
+
+    pubEntries.forEach((entry) => {
+      const matchesCat =
+        activeCategory === "all" || entry.category === activeCategory;
+      const matchesSearch = !q || entry.searchText.includes(q);
+      const show = matchesCat && matchesSearch;
+      entry.el.style.display = show ? "" : "none";
+      if (show) visibleCount++;
+    });
+
+    updateFilterCounts();
+
+    if (pubSearchClear) {
+      pubSearchClear.classList.toggle("d-none", searchQuery.length === 0);
+    }
+
+    if (pubEmpty) {
+      pubEmpty.classList.toggle("d-none", visibleCount > 0);
+    }
+
+    if (pubStatus) {
+      if (activeCategory === "all" && !q) {
+        pubStatus.textContent = `${pubEntries.length} total (${publishedPaperCount} peer-reviewed · ${preprintCount} preprints)`;
+      } else {
+        pubStatus.textContent = `Showing ${visibleCount} of ${pubEntries.length} publications`;
+      }
+    }
+  };
+
+  const resetPubFilters = () => {
+    activeCategory = "all";
+    searchQuery = "";
+    if (pubSearchInput) pubSearchInput.value = "";
+    filterBtns.forEach((b) =>
+      b.classList.toggle("active", b.dataset.filter === "all")
+    );
+    applyPubFilters();
+  };
+
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      filterBtns.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const filter = btn.dataset.filter;
-      pubItems.forEach((item) => {
-        item.style.display =
-          filter === "all" || item.dataset.category === filter ? "" : "none";
-      });
+      activeCategory = btn.dataset.filter;
+      filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      applyPubFilters();
     });
   });
+
+  if (pubSearchInput) {
+    pubSearchInput.addEventListener("input", () => {
+      searchQuery = pubSearchInput.value;
+      applyPubFilters();
+    });
+  }
+
+  if (pubSearchClear) {
+    pubSearchClear.addEventListener("click", () => {
+      searchQuery = "";
+      if (pubSearchInput) {
+        pubSearchInput.value = "";
+        pubSearchInput.focus();
+      }
+      applyPubFilters();
+    });
+  }
+
+  if (pubResetBtn) {
+    pubResetBtn.addEventListener("click", resetPubFilters);
+  }
+
+  applyPubFilters();
 
   // ── Konami Code Easter Egg ──────────────────────────────────────────────
   (function () {
