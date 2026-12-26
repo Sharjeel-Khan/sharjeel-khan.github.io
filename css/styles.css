@@ -14711,6 +14711,129 @@ body.dark-mode #sideNav .nav-link.active {
     animation: none;
   }
 }
+/* ── 7. Persona 5 Royal · Phantom Thieves Calling Card ───────────────── */
+@keyframes p5-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.14) rotate(-5deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.98) rotate(-1.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-1.8deg);
+  }
+}
+.ee-p5-overlay {
+  background: rgba(8, 2, 4, 0.82);
+}
+
+.p5-card {
+  width: min(450px, 92vw);
+  padding: 1.5rem 1.4rem 1.45rem;
+  background: repeating-conic-gradient(from 0deg at 50% 42%, #c90016 0deg 10deg, #b30014 10deg 20deg);
+  border: 5px solid #090909;
+  box-shadow: 12px 12px 0 #090909, 0 26px 64px rgba(0, 0, 0, 0.85);
+  transform: rotate(-1.8deg);
+  text-align: center;
+  animation: p5-slam 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+
+.p5-ransom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-bottom: 0.75rem;
+}
+
+.p5-space {
+  display: inline-block;
+  width: 0.6rem;
+}
+
+.p5-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.22rem 0.38rem;
+  font-family: Impact, "Arial Black", "Helvetica Neue", sans-serif;
+  font-size: clamp(0.95rem, 3.2vw, 1.15rem);
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  border: 2px solid #090909;
+  box-shadow: 2px 2px 0 #090909;
+}
+
+.p5-letter-dark {
+  background: #090909;
+  color: #ffffff;
+}
+
+.p5-letter-light {
+  background: #ffffff;
+  color: #090909;
+}
+
+.p5-emblem {
+  width: clamp(132px, 34vw, 168px);
+  height: auto;
+  display: block;
+  margin: 0.2rem auto 0.85rem;
+  filter: drop-shadow(4px 4px 0 #090909);
+}
+
+.p5-message {
+  background: rgba(9, 9, 9, 0.94);
+  border: 2.5px solid #ffffff;
+  padding: 1rem 1.1rem;
+  text-align: left;
+  color: #ffffff;
+  transform: rotate(0.9deg);
+  box-shadow: 4px 4px 0 #090909;
+}
+
+.p5-salutation {
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ef4444;
+  margin-bottom: 0.45rem;
+}
+
+.p5-body {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #f8fafc;
+  margin: 0 0 0.7rem;
+}
+
+.p5-sign {
+  text-align: right;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.p5-sign span {
+  color: #ef4444;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p5-card {
+    animation: none;
+  }
+}
 @media print {
   .ee-overlay,
   .ee-trophy-toast {

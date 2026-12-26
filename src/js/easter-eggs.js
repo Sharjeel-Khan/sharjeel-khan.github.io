@@ -623,4 +623,82 @@
       }
     },
   });
+
+  // ── 7. Persona 5 Royal · Phantom Thieves Calling Card ─────────────────
+  const P5_LETTERS = [
+    { ch: "T", cls: "p5-letter-dark", rot: -6 },
+    { ch: "A", cls: "p5-letter-light", rot: 4 },
+    { ch: "K", cls: "p5-letter-dark", rot: -4 },
+    { ch: "E", cls: "p5-letter-light", rot: 5 },
+    { sp: true },
+    { ch: "Y", cls: "p5-letter-dark", rot: -5 },
+    { ch: "O", cls: "p5-letter-light", rot: 6 },
+    { ch: "U", cls: "p5-letter-dark", rot: -3 },
+    { ch: "R", cls: "p5-letter-light", rot: 4 },
+    { sp: true },
+    { ch: "H", cls: "p5-letter-dark", rot: -7 },
+    { ch: "E", cls: "p5-letter-light", rot: 3 },
+    { ch: "A", cls: "p5-letter-dark", rot: -4 },
+    { ch: "R", cls: "p5-letter-light", rot: 6 },
+    { ch: "T", cls: "p5-letter-dark", rot: -5 },
+  ];
+
+  const P5_EMBLEM_SVG = `
+    <svg class="p5-emblem" viewBox="0 0 220 185" aria-hidden="true">
+      <!-- Sweeping asymmetrical flaming silhouette (white outer edge + bold black fill) -->
+      <path d="M110 8 C122 26 144 16 146 42 C164 34 182 54 168 74 C194 74 206 96 184 114 C192 132 174 150 152 146 C140 166 118 176 102 162 C82 176 58 164 52 144 C30 144 20 124 34 108 C14 96 24 72 48 72 C36 52 54 32 74 42 C78 18 96 24 110 8 Z"
+        fill="#090909" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" />
+      <!-- Crimson flame accents licking behind the hat -->
+      <path d="M58 68 C48 48 64 36 74 52 C78 30 94 26 98 46 L72 72 Z" fill="#d9001b" />
+      <path d="M162 72 C176 52 162 36 148 50 C148 30 132 24 126 44 L152 74 Z" fill="#d9001b" />
+      <!-- Tilted stovepipe top hat -->
+      <g transform="rotate(11 110 62)">
+        <path d="M74 68 L68 18 Q110 8 152 18 L142 68 Z" fill="#090909" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="M73 53 Q109 45 144 53 L142 63 Q109 55 74 63 Z" fill="#ffffff" />
+        <path d="M44 74 Q108 54 174 74 Q109 68 44 74 Z" fill="#090909" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" />
+        <ellipse cx="109" cy="70" rx="64" ry="9" fill="#090909" stroke="#ffffff" stroke-width="3" />
+      </g>
+      <!-- Iconic winged white domino mask -->
+      <path d="M36 92 Q64 82 110 93 Q156 82 184 92 Q168 128 134 128 Q117 128 110 112 Q103 128 86 128 Q52 128 36 92 Z"
+        fill="#ffffff" stroke="#090909" stroke-width="4.5" stroke-linejoin="round" />
+      <!-- Sharp mischievous slanted eye slits -->
+      <path d="M56 101 L94 107 L72 116 Z" fill="#090909" />
+      <path d="M164 101 L126 107 L148 116 Z" fill="#090909" />
+      <!-- Lower phantom flame collar & red grin accent -->
+      <path d="M76 136 Q110 154 144 136 Q128 160 110 154 Q92 160 76 136 Z" fill="#d9001b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  `;
+
+  register({
+    id: "persona5",
+    title: "Persona 5 Royal · Calling Card",
+    aliases: ["p5", "p5r", "persona", "callingcard", "phantom", "joker"],
+    hint: "Take Your Heart — from the Phantom Thieves.",
+    run: () => {
+      const ransomHtml = P5_LETTERS.map((item) =>
+        item.sp
+          ? '<span class="p5-space" aria-hidden="true"></span>'
+          : `<span class="p5-letter ${item.cls}" style="transform:rotate(${item.rot}deg)">${item.ch}</span>`
+      ).join("");
+
+      mountOverlay(
+        "ee-p5-overlay",
+        `
+          <div class="p5-card">
+            <div class="p5-ransom" aria-label="Take Your Heart">${ransomHtml}</div>
+            ${P5_EMBLEM_SVG}
+            <div class="p5-message">
+              <div class="p5-salutation">To the Curious Visitor,</div>
+              <p class="p5-body">
+                You have wandered deep into the hidden corners of this Palace.
+                We have decided to make you confess your appreciation for unforgettable worlds &mdash; and we will take your heart!
+              </p>
+              <div class="p5-sign">&mdash; From, <span>The Phantom Thieves of Hearts</span></div>
+            </div>
+          </div>
+        `,
+        { label: "Persona 5 Royal Phantom Thieves Calling Card" }
+      );
+    },
+  });
 })();
