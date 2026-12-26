@@ -378,4 +378,74 @@
       if (closeBtn) closeBtn.addEventListener("click", closeActive);
     },
   });
+
+  // ── 4. God of War (2018) · Norse Rune Tablet ──────────────────────────
+  const GOW_RUNES = [
+    {
+      runes: "ᛗᛁᛞᚷᚨᚱᛞ",
+      text: "MIDGARD",
+      quote: "The cycle ends here. We must be better than this.",
+    },
+    {
+      runes: "ᛒᛟᚤ",
+      text: "BOY.",
+      quote: "Read it, boy.",
+    },
+    {
+      runes: "ᛃᛟᛏᚢᚾᚺᛖᛁᛗ",
+      text: "JÖTUNHEIM",
+      quote: "To the highest peak in all the realms.",
+    },
+    {
+      runes: "ᚨᛚᚠᚺᛖᛁᛗ",
+      text: "ALFHEIM",
+      quote: "Do not be sorry. Be better.",
+    },
+    {
+      runes: "ᚹᚨᛚᚺᚨᛚᛚᚨ",
+      text: "VALHALLA",
+      quote: "Keep your expectations low, boy, and you will never be disappointed.",
+    },
+  ];
+  let gowIndex = 0;
+
+  register({
+    id: "gow",
+    title: "God of War · Norse Rune Tablet",
+    aliases: ["boy", "gow", "runes", "kratos", "midgard"],
+    hint: "Read it, boy.",
+    run: () => {
+      const renderContent = (idx) => {
+        const entry = GOW_RUNES[idx];
+        return `
+          <div class="gow-tablet">
+            <div class="gow-eyebrow">Elder Futhark &middot; Nine Realms</div>
+            <div class="gow-runes" data-gow-runes>${entry.runes}</div>
+            <div class="gow-divider" aria-hidden="true"></div>
+            <div class="gow-translation" data-gow-text>${entry.text}</div>
+            <p class="gow-quote" data-gow-quote>&ldquo;${entry.quote}&rdquo;</p>
+            <button type="button" class="gow-next-btn" data-gow-next>Translate Next Rune &rarr;</button>
+          </div>
+        `;
+      };
+
+      const overlay = mountOverlay("ee-gow-overlay", renderContent(gowIndex), {
+        label: "God of War Norse Rune Tablet",
+      });
+
+      const nextBtn = overlay.querySelector("[data-gow-next]");
+      const runesEl = overlay.querySelector("[data-gow-runes]");
+      const textEl = overlay.querySelector("[data-gow-text]");
+      const quoteEl = overlay.querySelector("[data-gow-quote]");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          gowIndex = (gowIndex + 1) % GOW_RUNES.length;
+          const entry = GOW_RUNES[gowIndex];
+          if (runesEl) runesEl.textContent = entry.runes;
+          if (textEl) textEl.textContent = entry.text;
+          if (quoteEl) quoteEl.textContent = `\u201C${entry.quote}\u201D`;
+        });
+      }
+    },
+  });
 })();

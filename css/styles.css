@@ -14456,6 +14456,84 @@ body.dark-mode #sideNav .nav-link.active {
   background: rgba(212, 184, 114, 0.24);
 }
 
+/* ── 4. God of War (2018) · Norse Rune Tablet ────────────────────────── */
+.ee-gow-overlay {
+  background: radial-gradient(ellipse at 50% 45%, rgba(28, 63, 99, 0.42) 0%, rgba(5, 10, 18, 0.9) 70%);
+}
+
+.gow-tablet {
+  width: min(460px, 92vw);
+  padding: 1.9rem 1.75rem 1.65rem;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(13, 25, 41, 0.96) 0%, rgba(8, 16, 27, 0.98) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.42);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 0 0 6px rgba(8, 16, 27, 0.72), inset 0 0 0 7px rgba(125, 211, 252, 0.16);
+  text-align: center;
+  color: #e0f2fe;
+}
+
+.gow-eyebrow {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(125, 211, 252, 0.82);
+  margin-bottom: 0.85rem;
+}
+
+.gow-runes {
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  color: #e0f2fe;
+  text-shadow: 0 0 18px rgba(125, 211, 252, 0.55);
+  margin: 0.35rem 0 0.85rem;
+  padding-left: 0.26em;
+}
+
+.gow-divider {
+  width: 9rem;
+  height: 1px;
+  margin: 0 auto 0.95rem;
+  background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.6), transparent);
+}
+
+.gow-translation {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #ffffff;
+  margin-bottom: 0.55rem;
+}
+
+.gow-quote {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: #cbd5e1;
+  margin: 0 0 1.2rem;
+  min-height: 2.8rem;
+}
+
+.gow-next-btn {
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  border: 1px solid rgba(125, 211, 252, 0.48);
+  background: rgba(56, 189, 248, 0.16);
+  color: #bae6fd;
+  font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.gow-next-btn:hover {
+  background: rgba(56, 189, 248, 0.28);
+  transform: translateY(-1px);
+}
+
 @media print {
   .ee-overlay,
   .ee-trophy-toast {
