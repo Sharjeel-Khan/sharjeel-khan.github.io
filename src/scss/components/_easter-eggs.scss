@@ -3444,6 +3444,401 @@ body.dark-mode .ee-spot {
   }
 }
 
+/* ── 17. Elden Ring · Site of Grace & Coiled Sword Bonfire ───────────── */
+@keyframes er-ember-rise {
+  0% {
+    transform: translate3d(0, 26px, 0) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.94;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(32px, -240px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes er-banner-sweep {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.36em;
+    transform: scale(1.04);
+  }
+  24% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.22em;
+    transform: scale(1);
+  }
+}
+
+@keyframes er-grace-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.85));
+  }
+  50% {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 42px rgba(254, 240, 138, 1));
+  }
+}
+
+@keyframes er-flame-flicker {
+  0%,
+  100% {
+    transform: scaleY(1) skewX(-2deg);
+    opacity: 0.94;
+  }
+  35% {
+    transform: scaleY(1.1) skewX(3deg);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleY(0.94) skewX(-3deg);
+    opacity: 0.88;
+  }
+}
+
+@keyframes er-bloom-flash {
+  0% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.ee-er-overlay {
+  padding: 1.1rem;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(92, 62, 18, 0.45) 0%,
+    rgba(12, 9, 5, 0.94) 64%,
+    #050403 100%
+  );
+  transition: background 0.45s ease;
+}
+
+.ee-er-overlay.is-dawn {
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(180, 118, 36, 0.48) 0%,
+    rgba(30, 18, 9, 0.92) 62%,
+    #090604 100%
+  );
+}
+
+.ee-er-overlay.is-night {
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(30, 48, 92, 0.42) 0%,
+    rgba(7, 10, 20, 0.95) 64%,
+    #03050a 100%
+  );
+}
+
+.er-ember {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #fde047;
+  box-shadow:
+    0 0 10px #f59e0b,
+    0 0 20px rgba(251, 191, 36, 0.72);
+  pointer-events: none;
+  z-index: 1;
+  animation: er-ember-rise var(--er-dur, 4.2s) ease-in-out infinite;
+  animation-delay: var(--er-del, 0s);
+}
+
+.er-ember.is-bonfire {
+  background: #fb923c;
+  box-shadow:
+    0 0 10px #ea580c,
+    0 0 20px rgba(234, 88, 12, 0.78);
+}
+
+.er-bloom {
+  position: fixed;
+  inset: 0;
+  z-index: 10058;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.72), rgba(245, 158, 11, 0.16), transparent 72%);
+  animation: er-bloom-flash 0.75s ease-out forwards;
+}
+
+.er-sanctum {
+  position: relative;
+  z-index: 2;
+  width: min(640px, 95vw);
+  min-height: min(520px, 86vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.9rem;
+  color: #fef3c7;
+}
+
+.er-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.er-bars {
+  width: min(230px, 60vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.er-bar-track {
+  height: 9px;
+  padding: 1.5px;
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid rgba(168, 162, 158, 0.75);
+}
+
+.er-bar-track.is-fp {
+  width: 82%;
+  height: 7px;
+}
+
+.er-bar-track.is-stam {
+  width: 92%;
+  height: 7px;
+}
+
+.er-bar-fill {
+  height: 100%;
+  transition: width 0.45s ease;
+}
+
+.er-fill-hp {
+  background: linear-gradient(90deg, #991b1b, #ef4444);
+}
+
+.er-fill-fp {
+  background: linear-gradient(90deg, #1d4ed8, #38bdf8);
+}
+
+.er-fill-stam {
+  background: linear-gradient(90deg, #065f46, #34d399);
+}
+
+.er-mode-switch {
+  display: inline-flex;
+  padding: 0.18rem;
+  border-radius: 8px;
+  background: rgba(12, 10, 8, 0.88);
+  border: 1px solid rgba(212, 184, 114, 0.48);
+  gap: 0.2rem;
+}
+
+.er-mode-btn {
+  padding: 0.28rem 0.7rem;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #d6d3d1;
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.er-mode-btn.is-active {
+  background: #d4b872;
+  color: #140f08;
+}
+
+.er-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.85rem;
+}
+
+.er-banner {
+  width: 100%;
+  padding: 0.85rem 0.5rem;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.86) 16%,
+    rgba(0, 0, 0, 0.86) 84%,
+    transparent 100%
+  );
+  border-top: 1px solid rgba(230, 196, 115, 0.35);
+  border-bottom: 1px solid rgba(230, 196, 115, 0.35);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.2rem, 4.4vw, 2rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e6c473;
+  text-shadow: 0 0 26px rgba(230, 196, 115, 0.72);
+  animation: er-banner-sweep 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.er-banner.is-bonfire {
+  color: #fb923c;
+  border-color: rgba(251, 146, 60, 0.38);
+  text-shadow: 0 0 26px rgba(234, 88, 12, 0.82);
+}
+
+.er-shrine-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.er-grace-svg {
+  width: 122px;
+  height: 122px;
+  animation: er-grace-pulse 2.3s ease-in-out infinite;
+}
+
+.er-bonfire-svg {
+  width: 132px;
+  height: 132px;
+  filter: drop-shadow(0 0 26px rgba(234, 88, 12, 0.72));
+}
+
+.er-flame-layer {
+  transform-origin: 65px 98px;
+  animation: er-flame-flicker 1.15s ease-in-out infinite;
+}
+
+.er-prompt-pill {
+  padding: 0.36rem 0.95rem;
+  border-radius: 6px;
+  background: rgba(12, 10, 8, 0.88);
+  border: 1.5px solid rgba(230, 196, 115, 0.75);
+  color: #fef3c7;
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  transition: background-color 0.15s ease;
+}
+
+.er-shrine-btn:hover .er-prompt-pill {
+  background: rgba(212, 184, 114, 0.25);
+}
+
+.er-note {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.08rem;
+  font-style: italic;
+  color: rgba(254, 243, 199, 0.92);
+  margin: 0;
+  min-height: 1.6rem;
+}
+
+.er-summon-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid #fde047;
+  color: #fef08a;
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.er-hud-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.er-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.er-btn {
+  padding: 0.38rem 0.82rem;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 184, 114, 0.55);
+  background: rgba(18, 14, 10, 0.9);
+  color: #fef3c7;
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.14s ease;
+}
+
+.er-btn:hover {
+  background: rgba(212, 184, 114, 0.24);
+  transform: translateY(-1px);
+}
+
+.er-btn-crimson {
+  border-color: rgba(248, 113, 113, 0.65);
+  background: rgba(69, 10, 10, 0.88);
+  color: #fee2e2;
+}
+
+.er-btn-gold {
+  border-color: #fde047;
+  background: rgba(146, 64, 14, 0.6);
+  color: #fef08a;
+}
+
+.er-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(212, 184, 114, 0.24);
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 0.74rem;
+  color: #e6c473;
+  font-variant-numeric: tabular-nums;
+}
+
+.ee-spot-er:hover {
+  color: #facc15;
+  filter: drop-shadow(0 0 9px rgba(250, 204, 21, 0.85));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .er-ember,
+  .er-banner,
+  .er-grace-svg,
+  .er-flame-layer,
+  .er-bloom {
+    animation: none;
+  }
+}
+
 /* Ensure global body.dark-mode p/h3 rules never wash out themed overlay cards */
 body.dark-mode .ee-overlay {
   .aw-paper p.aw-paper-body {
@@ -3501,6 +3896,12 @@ body.dark-mode .ee-overlay {
   }
   .ee-trophies-card h3.ee-trophies-title {
     color: #e6edf3;
+  }
+  .fma-gate h3.fma-gate-title {
+    color: #0f172a;
+  }
+  .er-sanctum p.er-note {
+    color: rgba(254, 243, 199, 0.92);
   }
 }
 

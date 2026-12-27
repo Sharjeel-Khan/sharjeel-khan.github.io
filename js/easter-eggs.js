@@ -2395,6 +2395,253 @@
     },
   });
 
+  // ── 17. Elden Ring · Site of Grace & Coiled Sword Bonfire ─────────────
+  const ER_MESSAGES = [
+    "Behold, dog!",
+    "Praise the Sun! \\[T]/",
+    "Don\u2019t give up, skeleton!",
+    "Hidden path ahead, therefore try searching.",
+    "Visions of secret...",
+  ];
+
+  const ER_GRACE_SVG = `
+    <svg class="er-grace-svg" viewBox="0 0 130 130" aria-hidden="true">
+      <ellipse cx="65" cy="108" rx="42" ry="8" fill="rgba(250, 204, 21, 0.18)" stroke="rgba(253, 224, 71, 0.45)" stroke-width="1.2" />
+      <path d="M65 10 C71 46 84 58 120 65 C84 72 71 84 65 120 C59 84 46 72 10 65 C46 58 59 46 65 10 Z" fill="#facc15" opacity="0.92" />
+      <path d="M65 26 C69 50 79 60 104 65 C79 70 69 80 65 104 C61 80 51 70 26 65 C51 60 61 50 65 26 Z" fill="#fef9c3" />
+      <circle cx="65" cy="65" r="8" fill="#ffffff" />
+    </svg>
+  `;
+
+  const ER_BONFIRE_SVG = `
+    <svg class="er-bonfire-svg" viewBox="0 0 130 130" aria-hidden="true">
+      <!-- Ash & Ember Mound -->
+      <ellipse cx="65" cy="108" rx="46" ry="12" fill="#292524" stroke="#78350f" stroke-width="2" />
+      <ellipse cx="65" cy="105" rx="30" ry="7" fill="#9a3412" opacity="0.7" />
+      <!-- Animated Layered Flames -->
+      <g class="er-flame-layer">
+        <path d="M65 36 C82 58 96 76 86 102 C78 110 52 110 44 102 C34 76 48 58 65 36 Z" fill="#ea580c" opacity="0.9" />
+        <path d="M65 50 C76 66 84 82 78 100 C72 106 58 106 52 100 C46 82 54 66 65 50 Z" fill="#facc15" opacity="0.95" />
+        <path d="M65 66 C71 78 75 88 71 99 C68 103 62 103 59 99 C55 88 59 78 65 66 Z" fill="#fef9c3" />
+      </g>
+      <!-- Coiled Sword Planted Diagonally -->
+      <g transform="rotate(14 65 65)">
+        <path d="M65 14 L69 24 L66 42 L70 58 L64 78 L67 104 L62 104 L60 76 L65 58 L61 42 L64 24 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.4" />
+        <path d="M51 30 Q65 24 79 30" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+        <rect x="62" y="10" width="6" height="14" rx="2" fill="#78716c" />
+        <circle cx="65" cy="9" r="4" fill="#a8a29e" />
+      </g>
+    </svg>
+  `;
+
+  register({
+    id: "eldenring",
+    title: "Elden Ring · Grace & Bonfire",
+    aliases: ["elden", "eldenring", "elden ring", "grace", "bonfire", "tarnished", "erdtree", "souls"],
+    hint: "Touch the Lost Grace or light the Coiled Sword Bonfire.",
+    run: () => {
+      const er = {
+        mode: "grace", // grace | bonfire
+        time: "dusk", // dusk | dawn | night
+        lit: false,
+        hp: 62,
+        fp: 50,
+        flasks: 5,
+        runes: 12400,
+        msgIdx: 0,
+        appraises: 12,
+        summoned: false,
+        note: "Touch the golden Site of Grace to rest, pass time, or summon help.",
+      };
+
+      const overlay = mountOverlay("ee-er-overlay", '<div data-er-root></div>', {
+        label: "Elden Ring Site of Grace and Bonfire",
+      });
+      const root = overlay.querySelector("[data-er-root]");
+
+      const triggerBloom = () => {
+        const fx = document.createElement("div");
+        fx.className = "er-bloom";
+        overlay.appendChild(fx);
+        setTimeout(() => {
+          if (fx.parentNode) fx.parentNode.removeChild(fx);
+        }, 760);
+      };
+
+      const renderEr = () => {
+        if (!root) return;
+        overlay.classList.toggle("is-dawn", er.time === "dawn");
+        overlay.classList.toggle("is-night", er.time === "night");
+
+        const isBonfire = er.mode === "bonfire";
+        const embers = Array.from({ length: 18 }, (_, i) => {
+          const left = (i * 11 + 4) % 94;
+          const bottom = (i % 4) * 14;
+          const dur = (3.3 + (i % 4) * 0.75).toFixed(1);
+          const del = ((i % 6) * 0.4).toFixed(1);
+          return `<span class="er-ember ${isBonfire ? "is-bonfire" : ""}" style="left:${left}%;bottom:${bottom}%;--er-dur:${dur}s;--er-del:${del}s" aria-hidden="true"></span>`;
+        }).join("");
+
+        const bannerText = isBonfire ? "BONFIRE LIT" : "LOST GRACE DISCOVERED";
+        const promptText = isBonfire
+          ? er.lit
+            ? "[Y] Rest at Bonfire"
+            : "[Y] Light Bonfire"
+          : er.lit
+          ? "[Y] Rest at Site of Grace"
+          : "[Y] Touch Lost Grace";
+
+        const timeLabel = er.time === "dawn" ? "Dawn" : er.time === "night" ? "Nightfall" : "Dusk";
+
+        root.innerHTML = `
+          ${embers}
+          <div class="er-sanctum">
+            <div class="er-hud-top">
+              <div class="er-bars" aria-label="Health, FP, and Stamina bars">
+                <div class="er-bar-track"><div class="er-bar-fill er-fill-hp" style="width:${er.hp}%"></div></div>
+                <div class="er-bar-track is-fp"><div class="er-bar-fill er-fill-fp" style="width:${er.fp}%"></div></div>
+                <div class="er-bar-track is-stam"><div class="er-bar-fill er-fill-stam" style="width:100%"></div></div>
+              </div>
+              <div class="er-mode-switch" role="group" aria-label="Sanctuary style">
+                <button type="button" class="er-mode-btn ${!isBonfire ? "is-active" : ""}" data-er-mode="grace">Site of Grace</button>
+                <button type="button" class="er-mode-btn ${isBonfire ? "is-active" : ""}" data-er-mode="bonfire">Bonfire</button>
+              </div>
+            </div>
+
+            <div class="er-center">
+              ${
+                er.lit
+                  ? `<div class="er-banner ${isBonfire ? "is-bonfire" : ""}">${bannerText}</div>`
+                  : ""
+              }
+              <button type="button" class="er-shrine-btn" data-er-touch>
+                ${isBonfire ? ER_BONFIRE_SVG : ER_GRACE_SVG}
+                <span class="er-prompt-pill">${promptText}</span>
+              </button>
+              ${
+                er.summoned
+                  ? '<div class="er-summon-banner">\\\[T]/ Co-op Phantom Summoned &middot; Praise the Sun!</div>'
+                  : ""
+              }
+              <p class="er-note">${er.note}</p>
+            </div>
+
+            <div class="er-hud-bottom">
+              <div class="er-actions">
+                <button type="button" class="er-btn er-btn-crimson" data-er-flask>
+                  Drink Crimson Flask (${er.flasks}/12)
+                </button>
+                <button type="button" class="er-btn" data-er-time>Pass Time (${timeLabel})</button>
+                <button type="button" class="er-btn" data-er-appraise>
+                  Appraise Sign (${er.appraises})
+                </button>
+                <button type="button" class="er-btn er-btn-gold" data-er-summon>
+                  ${er.summoned ? "Summon Again" : "Touch Golden Summon Sign"}
+                </button>
+              </div>
+              <div class="er-status-row">
+                <span>Sign: &ldquo;${ER_MESSAGES[er.msgIdx]}&rdquo;</span>
+                <span>${isBonfire ? "Souls" : "Runes"}: ${er.runes.toLocaleString()}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        root.querySelectorAll("[data-er-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            er.mode = btn.dataset.erMode;
+            er.note =
+              er.mode === "bonfire"
+                ? "The Coiled Sword embers crackle softly in the ash."
+                : "Golden guidance streams softly from the Site of Grace.";
+            renderEr();
+          });
+        });
+
+        const touchBtn = root.querySelector("[data-er-touch]");
+        if (touchBtn) {
+          touchBtn.addEventListener("click", () => {
+            er.lit = true;
+            er.hp = 100;
+            er.fp = 100;
+            er.flasks = 12;
+            er.runes += 1500;
+            er.note =
+              er.mode === "bonfire"
+                ? "Bonfire kindled. Estus Flasks and vitality fully restored."
+                : "Rested at the Site of Grace. Flasks of Crimson Tears refilled.";
+            triggerBloom();
+            playChord(
+              er.mode === "bonfire" ? [220, 329.63, 440, 659.25] : [293.66, 440, 587.33, 880],
+              0.9,
+              "sine",
+              0.08,
+              0.06
+            );
+            renderEr();
+          });
+        }
+
+        const flaskBtn = root.querySelector("[data-er-flask]");
+        if (flaskBtn) {
+          flaskBtn.addEventListener("click", () => {
+            if (er.flasks <= 0) {
+              er.note = "Your Flask is empty \u2014 rest at the Grace or Bonfire to refill!";
+              playTone(180, 0.18, "sawtooth", 0.06);
+            } else {
+              er.flasks -= 1;
+              er.hp = Math.min(100, er.hp + 35);
+              er.note = "Drank from the Flask of Crimson Tears (+35% HP).";
+              playChord([523.25, 659.25], 0.35, "sine", 0.09, 0.04);
+            }
+            renderEr();
+          });
+        }
+
+        const timeBtn = root.querySelector("[data-er-time]");
+        if (timeBtn) {
+          timeBtn.addEventListener("click", () => {
+            er.time = er.time === "dusk" ? "dawn" : er.time === "dawn" ? "night" : "dusk";
+            er.note =
+              er.time === "dawn"
+                ? "Passed time until Erdtree Dawn."
+                : er.time === "night"
+                ? "Passed time until Nightfall."
+                : "Passed time until Limgrave Dusk.";
+            playTone(er.time === "night" ? 261.63 : 392, 0.45, "sine", 0.08);
+            renderEr();
+          });
+        }
+
+        const appBtn = root.querySelector("[data-er-appraise]");
+        if (appBtn) {
+          appBtn.addEventListener("click", () => {
+            er.appraises += 1;
+            er.msgIdx = (er.msgIdx + 1) % ER_MESSAGES.length;
+            er.hp = Math.min(100, er.hp + 25);
+            er.note = `Your message was appraised! (+25% HP) \u2014 \u201C${ER_MESSAGES[er.msgIdx]}\u201D`;
+            playChord([659.25, 783.99, 987.77], 0.45, "triangle", 0.08, 0.04);
+            renderEr();
+          });
+        }
+
+        const sumBtn = root.querySelector("[data-er-summon]");
+        if (sumBtn) {
+          sumBtn.addEventListener("click", () => {
+            er.summoned = true;
+            er.runes += 5000;
+            er.note = "Summoned Gold Phantom Solaire! Engaged in jolly cooperation (+5,000 Runes).";
+            triggerBloom();
+            playChord([392, 493.88, 587.33, 783.99], 0.7, "sine", 0.08, 0.05);
+            renderEr();
+          });
+        }
+      };
+
+      renderEr();
+    },
+  });
+
   // ── On-Page Hidden Triggers (Fixed Thematic + Randomized Roamers) ─────
   const FIXED_PAGE_SPOTS = [
     {
@@ -2502,6 +2749,12 @@
       label: "Hidden transmutation circle",
       html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6"/><polygon points="12,3.5 19.5,16.5 4.5,16.5" stroke="currentColor" stroke-width="1.4"/></svg>',
     },
+    {
+      eggId: "eldenring",
+      cls: "ee-spot-er",
+      label: "Hidden Site of Grace",
+      html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 C13.2 9 15 10.8 22 12 C15 13.2 13.2 15 12 22 C10.8 15 9 13.2 2 12 C9 10.8 10.8 9 12 2 Z" fill="currentColor"/></svg>',
+    },
   ];
 
   const ROAMER_SLOTS = [
@@ -2510,6 +2763,7 @@
     { section: "#about", pos: "ee-spot-left" },
     { section: "#about", pos: "ee-spot-center" },
     { section: "#experience", pos: "ee-spot-left" },
+    { section: "#experience", pos: "ee-spot-center" },
     { section: "#publications", pos: "ee-spot-left" },
     { section: "#open-source", pos: "ee-spot-left" },
     { section: "#travel", pos: "ee-spot-left" },
