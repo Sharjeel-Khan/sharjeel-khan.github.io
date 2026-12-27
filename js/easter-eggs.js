@@ -1575,6 +1575,196 @@
     },
   });
 
+  // ── 16. Fullmetal Alchemist · Playable Alchemy Lab & Gate of Truth ────
+  const FMA_ELEMENTS = [
+    { id: "iron", label: "Iron", sym: "Fe" },
+    { id: "fire", label: "Fire", sym: "\uD83D\uDF02" },
+    { id: "carbon", label: "Carbon", sym: "C" },
+    { id: "water", label: "Water", sym: "\uD83D\uDF04" },
+    { id: "soul", label: "Soul", sym: "\u2726" },
+  ];
+
+  const FMA_RECIPES = {
+    "fire+iron": { name: "Automail Arm", tag: "Metal Alchemy", kind: "automail" },
+    "carbon+fire": { name: "Flame Alchemist Glove", tag: "Roy Mustang", kind: "glove" },
+    "carbon+soul": { name: "Philosopher\u2019s Stone", tag: "Crimson Catalyst", kind: "stone" },
+    "fire+soul": { name: "Philosopher\u2019s Stone", tag: "Crimson Catalyst", kind: "stone" },
+    "iron+soul": { name: "Alphonse\u2019s Armor Helm", tag: "Blood Seal Bound", kind: "helm" },
+    "iron+water": { name: "Ice Alchemy Lance", tag: "Transmuted Blade", kind: "lance" },
+    "fire+water": { name: "Alchemical Steam Burst", tag: "Phase Shift", kind: "lance" },
+    "carbon+iron": { name: "Forged Steel Blade", tag: "Edward Elric", kind: "lance" },
+    "carbon+water": { name: "THE GATE OF TRUTH", tag: "Forbidden Human Transmutation!", kind: "gate" },
+    "soul+water": { name: "THE GATE OF TRUTH", tag: "Forbidden Human Transmutation!", kind: "gate" },
+  };
+
+  const fmaArtifactSvg = (kind) => {
+    if (kind === "stone") {
+      return '<svg class="fma-artifact-svg" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,8 84,34 72,88 28,88 16,34" fill="#dc2626" stroke="#fca5a5" stroke-width="3"/><polygon points="50,18 72,38 62,76 38,76 28,38" fill="#ef4444" opacity="0.82"/></svg>';
+    }
+    if (kind === "helm") {
+      return '<svg class="fma-artifact-svg" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 L58 26 C74 30 82 46 80 72 L66 86 H34 L20 72 C18 46 26 30 42 26 Z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2.5"/><path d="M32 54 H68 M40 66 H60" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="48" r="4" fill="#ef4444"/><circle cx="62" cy="48" r="4" fill="#ef4444"/></svg>';
+    }
+    if (kind === "glove") {
+      return '<svg class="fma-artifact-svg" viewBox="0 0 100 100" aria-hidden="true"><rect x="28" y="24" width="44" height="58" rx="12" fill="#f8fafc" stroke="#fb923c" stroke-width="3"/><circle cx="50" cy="54" r="14" fill="none" stroke="#ea580c" stroke-width="2.2"/><polygon points="50,41 61,61 39,61" fill="none" stroke="#ea580c" stroke-width="2"/></svg>';
+    }
+    if (kind === "automail") {
+      return '<svg class="fma-artifact-svg" viewBox="0 0 100 100" aria-hidden="true"><path d="M32 18 H68 L62 56 L72 82 H28 L38 56 Z" fill="#cbd5e1" stroke="#475569" stroke-width="3"/><circle cx="50" cy="52" r="9" fill="#1e293b" stroke="#60a5fa" stroke-width="2.5"/><line x1="36" y1="32" x2="64" y2="32" stroke="#475569" stroke-width="3"/></svg>';
+    }
+    return '<svg class="fma-artifact-svg" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 64,46 54,92 46,92 36,46" fill="#93c5fd" stroke="#e0f2fe" stroke-width="2.5"/></svg>';
+  };
+
+  register({
+    id: "fma",
+    title: "Fullmetal Alchemist · Transmutation Lab",
+    aliases: ["fma", "alchemy", "alchemist", "edward", "elric", "transmute", "truth"],
+    hint: "Combine 2 elements in the Transmutation Circle — or attempt Human Transmutation.",
+    run: () => {
+      let picked = ["carbon", "soul"];
+      let result = null;
+      let surging = false;
+
+      const overlay = mountOverlay("ee-fma-overlay", '<div data-fma-root></div>', {
+        label: "Fullmetal Alchemist Transmutation Lab",
+      });
+      const root = overlay.querySelector("[data-fma-root]");
+
+      const flashLightning = () => {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const bolt = document.createElementNS(svgNS, "svg");
+        bolt.setAttribute("viewBox", "0 0 400 400");
+        bolt.setAttribute("preserveAspectRatio", "none");
+        bolt.setAttribute("class", "fma-lightning");
+        bolt.innerHTML = `
+          <rect width="400" height="400" fill="rgba(59,130,246,0.22)" />
+          <polyline points="200,200 130,110 155,70 90,20" fill="none" stroke="#93c5fd" stroke-width="5" />
+          <polyline points="200,200 280,120 260,75 330,30" fill="none" stroke="#60a5fa" stroke-width="5" />
+          <polyline points="200,200 120,280 80,260 30,340" fill="none" stroke="#bfdbfe" stroke-width="4" />
+          <polyline points="200,200 285,290 325,270 375,355" fill="none" stroke="#93c5fd" stroke-width="4" />
+        `;
+        overlay.appendChild(bolt);
+        setTimeout(() => {
+          if (bolt.parentNode) bolt.parentNode.removeChild(bolt);
+        }, 680);
+      };
+
+      const renderFma = () => {
+        if (!root) return;
+        if (result && result.kind === "gate") {
+          root.innerHTML = `
+            <div class="fma-gate">
+              <div class="fma-gate-doors">
+                <div class="fma-door fma-door-left">GATE</div>
+                <div class="fma-void">
+                  <svg class="fma-eye" viewBox="0 0 80 80" aria-hidden="true">
+                    <ellipse cx="40" cy="40" rx="28" ry="18" fill="#ffffff" />
+                    <circle cx="40" cy="40" r="10" fill="#09090b" />
+                    <circle cx="43" cy="37" r="3" fill="#ffffff" />
+                  </svg>
+                </div>
+                <div class="fma-door fma-door-right">TRUTH</div>
+              </div>
+              <div class="fma-gate-eyebrow">Forbidden Human Transmutation</div>
+              <h3 class="fma-gate-title">THE GATE OF TRUTH OPENED</h3>
+              <button type="button" class="fma-gate-btn" data-fma-reset>Close the Gate &amp; Return</button>
+            </div>
+          `;
+          const resetBtn = root.querySelector("[data-fma-reset]");
+          if (resetBtn) {
+            resetBtn.addEventListener("click", () => {
+              result = null;
+              picked = ["iron", "fire"];
+              renderFma();
+            });
+          }
+          return;
+        }
+
+        const pickedLabels = picked
+          .map((id) => {
+            const found = FMA_ELEMENTS.find((e) => e.id === id);
+            return found ? found.label : id;
+          })
+          .join(" + ");
+
+        root.innerHTML = `
+          <div class="fma-lab">
+            <div class="fma-lab-hint">
+              Pick 2 elements (${picked.length}/2) &amp; Clap &middot; Try <strong>Water + Carbon</strong>
+            </div>
+            <div class="fma-circle-stage">
+              <svg class="fma-circle-svg ${surging ? "is-surging" : ""}" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                <circle cx="100" cy="100" r="92" stroke="#60a5fa" stroke-width="2.2" />
+                <circle cx="100" cy="100" r="82" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="6 4" />
+                <polygon points="100,18 171,141 29,141" stroke="#bfdbfe" stroke-width="1.8" />
+                <polygon points="100,182 171,59 29,59" stroke="#60a5fa" stroke-width="1.5" />
+              </svg>
+              <div class="fma-center">
+                ${
+                  result
+                    ? `${fmaArtifactSvg(result.kind)}
+                       <div class="fma-result-name">${result.name}</div>
+                       <div class="fma-result-tag">${result.tag}</div>`
+                    : `<div class="fma-result-tag">Ready to Transmute</div>
+                       <div class="fma-result-name">${pickedLabels || "Select 2"}</div>`
+                }
+              </div>
+            </div>
+            <div class="fma-elements">
+              ${FMA_ELEMENTS.map(
+                (el) => `
+                  <button type="button" class="fma-el-btn ${
+                    picked.includes(el.id) ? "is-selected" : ""
+                  }" data-fma-el="${el.id}">${el.sym} ${el.label}</button>
+                `
+              ).join("")}
+            </div>
+            <button type="button" class="fma-clap-btn" data-fma-clap ${
+              picked.length < 2 ? "disabled" : ""
+            }>&#9889; Clap Hands &middot; Transmute!</button>
+          </div>
+        `;
+
+        root.querySelectorAll("[data-fma-el]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.fmaEl;
+            if (picked.includes(id)) {
+              picked = picked.filter((x) => x !== id);
+            } else {
+              if (picked.length >= 2) picked.shift();
+              picked.push(id);
+            }
+            result = null;
+            renderFma();
+          });
+        });
+
+        const clapBtn = root.querySelector("[data-fma-clap]");
+        if (clapBtn) {
+          clapBtn.addEventListener("click", () => {
+            if (picked.length < 2) return;
+            const key = picked.slice().sort().join("+");
+            result = FMA_RECIPES[key] || {
+              name: "Alchemical Artifact",
+              tag: "Equivalent Exchange",
+              kind: "lance",
+            };
+            surging = true;
+            flashLightning();
+            renderFma();
+            setTimeout(() => {
+              surging = false;
+              if (activeOverlay === overlay && result && result.kind !== "gate") {
+                renderFma();
+              }
+            }, 680);
+          });
+        }
+      };
+
+      renderFma();
+    },
+  });
+
   // ── On-Page Hidden Triggers (Fixed Thematic + Randomized Roamers) ─────
   const FIXED_PAGE_SPOTS = [
     {
@@ -1676,12 +1866,19 @@
       label: "Hidden Enten goldfish",
       html: '<svg width="18" height="14" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M10 11 C15 5 24 5 30 11 C24 17 15 17 10 11 Z" stroke="currentColor" stroke-width="1.8"/><path d="M10 11 L2 5 C5 9 5 13 2 17 Z" fill="currentColor"/><circle cx="24" cy="10" r="1.4" fill="currentColor"/></svg>',
     },
+    {
+      eggId: "fma",
+      cls: "ee-spot-fma",
+      label: "Hidden transmutation circle",
+      html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6"/><polygon points="12,3.5 19.5,16.5 4.5,16.5" stroke="currentColor" stroke-width="1.4"/></svg>',
+    },
   ];
 
   const ROAMER_SLOTS = [
     { section: "#home", pos: "ee-spot-left" },
     { section: "#home", pos: "ee-spot-center" },
     { section: "#about", pos: "ee-spot-left" },
+    { section: "#about", pos: "ee-spot-center" },
     { section: "#experience", pos: "ee-spot-left" },
     { section: "#publications", pos: "ee-spot-left" },
     { section: "#open-source", pos: "ee-spot-left" },
