@@ -8,6 +8,34 @@
   let activeOverlay = null;
   let activeCleanup = null;
   let toastTimer = null;
+  let sharedAudioCtx = null;
+
+  const playTone = (freq, duration = 0.28, type = "sine", gainPeak = 0.12, delay = 0) => {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+      if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
+      const start = sharedAudioCtx.currentTime + delay;
+      const osc = sharedAudioCtx.createOscillator();
+      const gain = sharedAudioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(sharedAudioCtx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    } catch (_) {
+      // ignore blocked audio contexts
+    }
+  };
+
+  const playChord = (freqs, duration = 0.65, type = "sine", gainPeak = 0.08, stagger = 0.05) => {
+    freqs.forEach((f, idx) => playTone(f, duration, type, gainPeak, idx * stagger));
+  };
 
   const getDiscovered = () => {
     try {
@@ -1165,30 +1193,154 @@
     },
   });
 
-  // ── 12. Ace Attorney · OBJECTION! Slam ────────────────────────────────
+  // ── 12. Ace Attorney · Psyche-Locks (Magatama) ────────────────────────
+  const PSYCHE_QUESTIONS = [
+    {
+      prompt: "Lock 1 / 3 \u2014 \u201CI\u2019ve never even opened the hidden terminal on this website!\u201D",
+      choices: [
+        { text: "Present Browser History", ok: true },
+        { text: "Present Coffee Mug", ok: false },
+      ],
+    },
+    {
+      prompt: "Lock 2 / 3 \u2014 \u201COkay fine, I opened it \u2014 but I never hunted any easter eggs!\u201D",
+      choices: [
+        { text: "Present Trophy Tracker", ok: true },
+        { text: "Present Empty Pocket", ok: false },
+      ],
+    },
+    {
+      prompt: "Lock 3 / 3 \u2014 \u201CWait... you can\u2019t prove I actually enjoyed finding them!\u201D",
+      choices: [
+        { text: "Point to Replay Clicks", ok: true },
+        { text: "Bluff Wildly", ok: false },
+      ],
+    },
+  ];
+
+  const AA_PADLOCK_SVG = (open) =>
+    open
+      ? '<svg width="34" height="36" viewBox="0 0 36 38" fill="none" aria-hidden="true"><path d="M12 16 V10 C12 5 24 5 24 10" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" transform="translate(4,-3) rotate(18 18 12)"/><rect x="6" y="16" width="24" height="18" rx="4" fill="#065f46" stroke="#6ee7b7" stroke-width="2.2"/><circle cx="18" cy="25" r="2.6" fill="#a7f3d0"/></svg>'
+      : '<svg width="34" height="36" viewBox="0 0 36 38" fill="none" aria-hidden="true"><path d="M12 17 V11 C12 6 24 6 24 11 V17" stroke="#fca5a5" stroke-width="3.2" stroke-linecap="round"/><rect x="6" y="16" width="24" height="18" rx="4" fill="#991b1b" stroke="#fecaca" stroke-width="2.2"/><circle cx="18" cy="24" r="2.6" fill="#fef2f2"/><line x1="18" y1="26" x2="18" y2="30" stroke="#fef2f2" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
   register({
     id: "aceattorney",
-    title: "Ace Attorney · OBJECTION!",
-    aliases: ["objection", "phoenix", "aceattorney", "ace attorney", "wright"],
-    hint: "Your Honor, there is a contradiction in this testimony!",
+    title: "Ace Attorney · Psyche-Locks",
+    aliases: ["objection", "phoenix", "aceattorney", "ace attorney", "wright", "psyche", "magatama"],
+    hint: "Use the emerald Magatama to shatter all 3 crimson Psyche-Locks.",
     run: () => {
-      mountOverlay(
-        "ee-aa-overlay",
-        `
+      let locksLeft = 3;
+      let feedback = "";
+      let wrongShake = false;
+
+      const overlay = mountOverlay("ee-aa-overlay", '<div data-aa-root style="width:100%;display:flex;justify-content:center"></div>', {
+        label: "Ace Attorney Psyche-Locks",
+      });
+      const root = overlay.querySelector("[data-aa-root]");
+
+      const flashEmerald = () => {
+        const fx = document.createElement("div");
+        fx.className = "aa-emerald-flash";
+        overlay.appendChild(fx);
+        setTimeout(() => {
+          if (fx.parentNode) fx.parentNode.removeChild(fx);
+        }, 560);
+      };
+
+      const renderPsyche = () => {
+        if (!root) return;
+        const broken = locksLeft === 0;
+        const curQ = PSYCHE_QUESTIONS[3 - locksLeft];
+
+        root.innerHTML = `
+          <svg class="aa-chains ${broken ? "is-broken" : ""}" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="32" x2="400" y2="268" stroke="#7f1d1d" stroke-width="11" stroke-dasharray="16 6" />
+            <line x1="400" y1="32" x2="0" y2="268" stroke="#dc2626" stroke-width="11" stroke-dasharray="16 6" />
+          </svg>
           <div class="aa-wrap">
-            <div class="aa-burst">
-              <span class="aa-burst-text">OBJECTION!</span>
+            <div class="aa-magatama-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M13 3 C7 3 3 8 4 14 C5 19 10 22 15 20 C18 19 19 16 17 14 C15 13 13 14 12 13 C11 11 14 9 16 8 C19 7 18 3 13 3 Z" fill="#34d399" stroke="#ecfdf5" stroke-width="1.4"/>
+                <circle cx="12" cy="8.5" r="1.5" fill="#064e3b"/>
+              </svg>
+              <span>Magatama Active &middot; Psyche-Locks: ${locksLeft} / 3</span>
             </div>
+
+            <div class="aa-locks-row">
+              ${[1, 2, 3]
+                .map((n) => {
+                  const isOpen = n > locksLeft;
+                  const cls = `aa-lock ${isOpen ? "is-open" : ""} ${
+                    !isOpen && wrongShake ? "is-wrong" : ""
+                  }`;
+                  return `
+                    <div class="${cls}">
+                      ${AA_PADLOCK_SVG(isOpen)}
+                      <span class="aa-lock-label">${isOpen ? "OPEN" : "LOCKED"}</span>
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>
+
             <div class="aa-court-box">
-              <div class="aa-speaker">Phoenix Wright</div>
-              <p class="aa-text">
-                Your Honor! That statement clearly contradicts the evidence right here on this page!
-              </p>
+              ${
+                broken
+                  ? `
+                    <div class="aa-speaker aa-speaker-emerald">Phoenix Wright &middot; OBJECTION!</div>
+                    <p class="aa-text">
+                      <strong>All Psyche-Locks shattered!</strong> &ldquo;Fine, you caught me &mdash; I kept clicking every single secret hidden on this site!&rdquo;
+                    </p>
+                    <button type="button" class="aa-reset-btn" data-aa-reset>Replay Psyche-Locks</button>
+                  `
+                  : `
+                    <div class="aa-speaker">Secret Heart</div>
+                    <p class="aa-text">${curQ.prompt}</p>
+                    <div class="aa-choices">
+                      ${curQ.choices
+                        .map(
+                          (c, idx) =>
+                            `<button type="button" class="aa-choice-btn" data-aa-pick="${idx}">&#9656; ${c.text}</button>`
+                        )
+                        .join("")}
+                    </div>
+                    ${feedback ? `<div class="aa-feedback">${feedback}</div>` : ""}
+                  `
+              }
             </div>
           </div>
-        `,
-        { label: "Ace Attorney OBJECTION!" }
-      );
+        `;
+
+        root.querySelectorAll("[data-aa-pick]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const choice = curQ.choices[Number(btn.dataset.aaPick)];
+            if (choice && choice.ok) {
+              locksLeft = Math.max(0, locksLeft - 1);
+              wrongShake = false;
+              feedback = "\u2726 CRACK! A crimson Psyche-Lock shattered!";
+              flashEmerald();
+              playChord(locksLeft === 0 ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880], 0.45, "triangle");
+            } else {
+              wrongShake = true;
+              feedback = "The Psyche-Lock refuses to budge \u2014 try presenting the other clue!";
+              playTone(170, 0.22, "sawtooth", 0.08);
+            }
+            renderPsyche();
+          });
+        });
+
+        const resetBtn = root.querySelector("[data-aa-reset]");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            locksLeft = 3;
+            feedback = "";
+            wrongShake = false;
+            renderPsyche();
+          });
+        }
+      };
+
+      renderPsyche();
     },
   });
 
