@@ -356,54 +356,555 @@
     },
   });
 
-  // ── 3. Zelda: Tears of the Kingdom · Korok Seed ───────────────────────
+  // ── 3. Legend of Zelda · 6-Game Interactive Hub ───────────────────────
   const KOROK_KEY = "smkhan_korok_seeds";
-  const nextKorokCount = () => {
+  const getKorokCount = () => {
     try {
-      const prev = parseInt(localStorage.getItem(KOROK_KEY) || "0", 10);
-      const next = Math.min(900, (Number.isFinite(prev) ? prev : 0) + 1);
-      localStorage.setItem(KOROK_KEY, String(next));
-      return next;
+      const n = parseInt(localStorage.getItem(KOROK_KEY) || "0", 10);
+      return Number.isFinite(n) ? Math.max(0, Math.min(900, n)) : 0;
     } catch (_) {
-      return 1;
+      return 0;
     }
   };
+  const nextKorokCount = () => {
+    const next = Math.min(900, getKorokCount() + 1);
+    try {
+      localStorage.setItem(KOROK_KEY, String(next));
+    } catch (_) {
+      // ignore storage errors
+    }
+    return next;
+  };
+
+  const ZELDA_TABS = [
+    { id: "botw", label: "Breath of the Wild" },
+    { id: "totk", label: "Tears of the Kingdom" },
+    { id: "oot", label: "Ocarina of Time" },
+    { id: "ss", label: "Skyward Sword" },
+    { id: "la", label: "Link\u2019s Awakening" },
+    { id: "eow", label: "Echoes of Wisdom" },
+  ];
+
+  const OOT_NOTES = [
+    { id: "A", label: "A", freq: 587.33, y: 78 },
+    { id: "D", label: "\u25BC", freq: 698.46, y: 62 },
+    { id: "R", label: "\u25B6", freq: 880.0, y: 46 },
+    { id: "L", label: "\u25C0", freq: 987.77, y: 30 },
+    { id: "U", label: "\u25B2", freq: 1174.66, y: 14 },
+  ];
+
+  const OOT_SONGS = [
+    { seq: "ADUADU", effect: "storm", msg: "\u266A Song of Storms! Rain pours across Hyrule!" },
+    { seq: "LURLUR", effect: "lullaby", msg: "\u266A Zelda\u2019s Lullaby! The Royal Crest shimmers gold." },
+    { seq: "RADRAD", effect: "time", msg: "\u266A Song of Time! Blue temporal chimes echo." },
+  ];
+
+  const LA_INSTRUMENTS = [
+    { id: 0, name: "Cello", icon: "\uD83C\uDFBB", freq: 261.63 },
+    { id: 1, name: "Horn", icon: "\uD83D\uDC1A", freq: 293.66 },
+    { id: 2, name: "Bell", icon: "\uD83D\uDD14", freq: 329.63 },
+    { id: 3, name: "Harp", icon: "\uD83E\uDE95", freq: 392.0 },
+    { id: 4, name: "Marimba", icon: "\uD83E\uDE98", freq: 440.0 },
+    { id: 5, name: "Triangle", icon: "\uD83D\uDD3A", freq: 523.25 },
+    { id: 6, name: "Organ", icon: "\uD83C\uDFB9", freq: 587.33 },
+    { id: 7, name: "Drum", icon: "\uD83E\uDD41", freq: 659.25 },
+  ];
+
+  const EOW_ECHOES = [
+    { id: "bed", name: "Old Bed", cost: 1, icon: "\uD83D\uDECF\uFE0F" },
+    { id: "tramp", name: "Trampoline", cost: 1, icon: "\uD83D\uDFE0" },
+    { id: "water", name: "Water Block", cost: 1, icon: "\uD83D\uDFE6" },
+    { id: "igni", name: "Ignizol", cost: 2, icon: "\uD83D\uDD25" },
+  ];
 
   register({
     id: "totk",
-    title: "Tears of the Kingdom · Korok Seed",
-    aliases: ["korok", "totk", "zelda", "yahaha", "hyrule"],
-    hint: "Yahaha! You found me!",
+    title: "Legend of Zelda · 6-Game Hub",
+    aliases: [
+      "zelda",
+      "korok",
+      "totk",
+      "botw",
+      "ocarina",
+      "oot",
+      "skyward",
+      "awakening",
+      "echoes",
+      "yahaha",
+      "hyrule",
+    ],
+    hint: "Toggle across BotW, TotK, Ocarina of Time, Skyward Sword, Link\u2019s Awakening & Echoes of Wisdom.",
     run: () => {
-      const seeds = nextKorokCount();
-      const overlay = mountOverlay(
-        "ee-totk-overlay",
-        `
-          <div class="totk-dialog">
-            <div class="totk-head">
-              <span class="totk-speaker">
-                <svg class="totk-leaf-svg" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 2 C7 4 4 9 5 15 C6 19 9 21 12 22 C15 21 18 19 19 15 C20 9 17 4 12 2 Z" fill="#7cb342" stroke="#d4b872" stroke-width="1.4" />
-                  <circle cx="9.5" cy="11.5" r="1.2" fill="#1b2a19" />
-                  <circle cx="14.5" cy="11.5" r="1.2" fill="#1b2a19" />
-                  <path d="M10.5 15 Q12 16.5 13.5 15" fill="none" stroke="#1b2a19" stroke-width="1.3" stroke-linecap="round" />
-                </svg>
-                Korok
-              </span>
-              <span class="totk-game">Tears of the Kingdom</span>
+      const z = {
+        tab: "totk",
+        botwRune: "stasis",
+        botwHits: 0,
+        botwLaunched: false,
+        botwBomb: false,
+        botwBlast: false,
+        totkPopped: false,
+        totkSeeds: getKorokCount(),
+        totkRecall: false,
+        ootBuf: [],
+        ootEffect: null,
+        ootMsg: "Play notes (clicks or Arrow keys + A) \u2014 try Song of Storms: A \u25BC \u25B2 A \u25BC \u25B2",
+        ssCharge: 40,
+        laLit: new Set(),
+        eowType: "bed",
+        eowPlaced: [],
+      };
+
+      const onKeyDown = (e) => {
+        if (z.tab !== "oot") return;
+        const map = { a: "A", A: "A", ArrowDown: "D", ArrowRight: "R", ArrowLeft: "L", ArrowUp: "U" };
+        if (map[e.key]) {
+          e.preventDefault();
+          pushOotNote(map[e.key]);
+        }
+      };
+
+      const overlay = mountOverlay("ee-totk-overlay", '<div data-z-root></div>', {
+        label: "Legend of Zelda 6-Game Interactive Hub",
+        onCleanup: () => {
+          document.removeEventListener("keydown", onKeyDown);
+        },
+      });
+      document.addEventListener("keydown", onKeyDown);
+      const root = overlay.querySelector("[data-z-root]");
+
+      const pushOotNote = (id) => {
+        const meta = OOT_NOTES.find((n) => n.id === id);
+        if (!meta) return;
+        playTone(meta.freq, 0.3, "sine", 0.13);
+        z.ootBuf.push(id);
+        if (z.ootBuf.length > 6) z.ootBuf.shift();
+        const joined = z.ootBuf.join("");
+        const match = OOT_SONGS.find((s) => joined.endsWith(s.seq));
+        if (match) {
+          z.ootEffect = match.effect;
+          z.ootMsg = match.msg;
+          playChord([587.33, 783.99, 1174.66], 0.55, "sine", 0.08, 0.06);
+        }
+        renderZelda();
+      };
+
+      const tabsHtml = () => `
+        <div class="zelda-tabs">
+          ${ZELDA_TABS.map(
+            (t) =>
+              `<button type="button" class="zelda-tab ${z.tab === t.id ? "is-active" : ""}" data-z-tab="${t.id}">${t.label}</button>`
+          ).join("")}
+        </div>
+      `;
+
+      const renderZelda = () => {
+        if (!root) return;
+        overlay.classList.toggle("is-eow", z.tab === "eow");
+
+        if (z.tab === "eow") {
+          const usedTri = z.eowPlaced.reduce((s, e) => s + e.cost, 0);
+          const triStr =
+            "\u25B2".repeat(Math.max(0, 3 - usedTri)) + "\u25B3".repeat(Math.min(3, usedTri));
+          root.innerHTML = `
+            <div class="eow-stage" data-eow-stage>
+              ${z.eowPlaced
+                .map((p) => {
+                  const meta = EOW_ECHOES.find((m) => m.id === p.type);
+                  return `<div class="eow-echo" style="left:${p.x}px;top:${p.y}px"><span class="eow-echo-icon">${meta.icon}</span><span class="eow-echo-name">${meta.name}</span></div>`;
+                })
+                .join("")}
             </div>
-            <p class="totk-quote">&ldquo;Yahaha! You found me!&rdquo;</p>
-            <p class="totk-sub">You received a Korok Seed. It has a distinct smell.</p>
-            <div class="totk-footer">
-              <span class="totk-counter">Korok Seeds: ${seeds} / 900</span>
-              <button type="button" class="totk-close-pill">&#9660; Close</button>
+            <div class="eow-top-bar">
+              ${tabsHtml()}
+              <div class="eow-tri-pill">\u2728 Tri: ${triStr} &middot; Click anywhere on the page to summon Echoes!</div>
             </div>
+            <div class="eow-bottom-bar">
+              ${EOW_ECHOES.map(
+                (e) =>
+                  `<button type="button" class="zelda-btn ${z.eowType === e.id ? "zelda-btn-gold" : ""}" data-eow-type="${e.id}">${e.icon} ${e.name} (${e.cost}\u25B2)</button>`
+              ).join("")}
+              <button type="button" class="zelda-btn" data-eow-clear>Clear</button>
+            </div>
+          `;
+          bindZeldaEvents();
+          return;
+        }
+
+        let bodyHtml = "";
+
+        if (z.tab === "botw") {
+          const col = z.botwHits >= 5 ? "#ef4444" : z.botwHits >= 3 ? "#f97316" : "#facc15";
+          bodyHtml = `
+            <div class="zelda-btn-row">
+              <button type="button" class="zelda-btn ${z.botwRune === "stasis" ? "zelda-btn-gold" : ""}" data-botw-rune="stasis">Stasis</button>
+              <button type="button" class="zelda-btn ${z.botwRune === "bomb" ? "zelda-btn-cyan" : ""}" data-botw-rune="bomb">Remote Bomb</button>
+            </div>
+            ${
+              z.botwRune === "stasis"
+                ? `
+                  <p class="zelda-sub">Click the frozen boulder repeatedly to build kinetic energy, then launch!</p>
+                  <div class="botw-stage" style="--botw-col:${col}">
+                    <button type="button" class="botw-boulder ${z.botwLaunched ? "is-launched" : ""}" data-botw-hit>
+                      <span>STASIS</span>
+                      <span>${z.botwHits} HITS</span>
+                    </button>
+                    ${
+                      z.botwHits > 0 && !z.botwLaunched
+                        ? `<span class="botw-arrow" style="transform:scale(${(1 + z.botwHits * 0.12).toFixed(2)})">&rarr;</span>`
+                        : ""
+                    }
+                  </div>
+                  <button type="button" class="zelda-btn zelda-btn-gold" data-botw-launch>
+                    ${z.botwLaunched ? "Reset Boulder" : "Release Stasis!"}
+                  </button>
+                `
+                : `
+                  <p class="zelda-sub">Spawn a glowing Sheikah Remote Bomb and detonate it!</p>
+                  <div class="botw-stage">
+                    ${z.botwBlast ? '<div class="botw-blast"></div>' : ""}
+                    ${z.botwBomb ? '<div class="botw-bomb">BOMB</div>' : '<span class="zelda-sub">No bomb active</span>'}
+                  </div>
+                  <div class="zelda-btn-row">
+                    <button type="button" class="zelda-btn zelda-btn-cyan" data-botw-spawn>Drop Bomb</button>
+                    <button type="button" class="zelda-btn zelda-btn-red" data-botw-det ${z.botwBomb ? "" : "disabled"}>Detonate!</button>
+                  </div>
+                `
+            }
+          `;
+        } else if (z.tab === "totk") {
+          bodyHtml = `
+            ${z.totkRecall ? '<div class="totk-recall-ring"></div>' : ""}
+            <div class="zelda-btn-row">
+              <span class="zelda-eyebrow">Korok Seeds: ${z.totkSeeds} / 900</span>
+              <button type="button" class="zelda-btn ${z.totkRecall ? "zelda-btn-gold" : ""}" data-totk-recall>
+                Recall ${z.totkRecall ? "ON" : "OFF"}
+              </button>
+            </div>
+            ${
+              !z.totkPopped
+                ? `
+                  <button type="button" class="totk-balloon-btn" data-totk-pop>
+                    <span class="totk-balloon-orb" aria-hidden="true">\uD83C\uDFAF</span>
+                    <span class="zelda-btn zelda-btn-gold">Pop Korok Balloon!</span>
+                  </button>
+                  <p class="zelda-sub">Spot the floating Hyrule target to uncover a hidden Korok.</p>
+                `
+                : `
+                  <div class="totk-dialog-inner">
+                    <div class="zelda-eyebrow">Korok &middot; Tears of the Kingdom</div>
+                    <p class="totk-quote">&ldquo;Yahaha! You found me!&rdquo;</p>
+                    <p class="totk-sub">You received a Korok Seed! (${z.totkSeeds} / 900)</p>
+                    <button type="button" class="zelda-btn zelda-btn-gold" data-totk-again>Find Another Korok</button>
+                  </div>
+                `
+            }
+          `;
+        } else if (z.tab === "oot") {
+          bodyHtml = `
+            <div class="zelda-eyebrow">Ocarina of Time &middot; Interactive Flute</div>
+            <p class="zelda-sub">${z.ootMsg}</p>
+            <div class="oot-staff">
+              <svg viewBox="0 0 360 96" width="100%" height="100%" aria-hidden="true">
+                <line x1="10" y1="20" x2="350" y2="20" stroke="#475569" stroke-width="1.2" />
+                <line x1="10" y1="36" x2="350" y2="36" stroke="#475569" stroke-width="1.2" />
+                <line x1="10" y1="52" x2="350" y2="52" stroke="#475569" stroke-width="1.2" />
+                <line x1="10" y1="68" x2="350" y2="68" stroke="#475569" stroke-width="1.2" />
+                <line x1="10" y1="84" x2="350" y2="84" stroke="#475569" stroke-width="1.2" />
+                ${z.ootBuf
+                  .map((nId, i) => {
+                    const n = OOT_NOTES.find((x) => x.id === nId);
+                    const x = 44 + i * 52;
+                    const fill = n.id === "A" ? "#0284c7" : "#facc15";
+                    const fg = n.id === "A" ? "#ffffff" : "#0f172a";
+                    return `<circle cx="${x}" cy="${n.y}" r="12" fill="${fill}" stroke="#ffffff" stroke-width="1.5"/><text x="${x}" y="${n.y + 4}" text-anchor="middle" font-size="12" font-weight="900" fill="${fg}">${n.label}</text>`;
+                  })
+                  .join("")}
+              </svg>
+            </div>
+            <div class="oot-notes-row">
+              ${OOT_NOTES.map(
+                (n) =>
+                  `<button type="button" class="oot-note-btn ${n.id === "A" ? "is-a" : ""}" data-oot-note="${n.id}">${n.label}</button>`
+              ).join("")}
+            </div>
+            <div class="zelda-btn-row">
+              <button type="button" class="zelda-btn" data-oot-auto="ADUADU">Song of Storms</button>
+              <button type="button" class="zelda-btn" data-oot-auto="LURLUR">Zelda\u2019s Lullaby</button>
+              <button type="button" class="zelda-btn" data-oot-auto="RADRAD">Song of Time</button>
+              <button type="button" class="zelda-btn" data-oot-clear>Clear</button>
+            </div>
+          `;
+        } else if (z.tab === "ss") {
+          const ready = z.ssCharge >= 100;
+          bodyHtml = `
+            <div class="zelda-eyebrow">${
+              ready ? "\u2726 Skyward Strike Charged \u2014 Unleash! \u2726" : `Raise Master Sword Skyward (${z.ssCharge}%)`
+            }</div>
+            <svg viewBox="0 0 120 205" width="110" height="175" style="filter:drop-shadow(0 0 ${Math.round(
+              z.ssCharge * 0.34
+            )}px ${ready ? "#fde047" : "#38bdf8"})" aria-hidden="true">
+              <polygon points="60,8 70,26 67,138 53,138 50,26" fill="${ready ? "#fef9c3" : "#e0f2fe"}" stroke="${ready ? "#f59e0b" : "#38bdf8"}" stroke-width="2.5" />
+              <line x1="60" y1="14" x2="60" y2="136" stroke="${ready ? "#fbbf24" : "#7dd3fc"}" stroke-width="2" />
+              <path d="M26 140 Q60 122 94 140 L84 154 Q60 142 36 154 Z" fill="#2563eb" stroke="#93c5fd" stroke-width="2" />
+              <polygon points="60,134 66,142 60,150 54,142" fill="#fbbf24" />
+              <rect x="55" y="150" width="10" height="34" rx="3" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.5" />
+              <circle cx="60" cy="190" r="7" fill="#fbbf24" />
+            </svg>
+            <div class="ss-bar-track"><div class="ss-bar-fill ${ready ? "is-ready" : ""}" style="width:${z.ssCharge}%"></div></div>
+            <div class="zelda-btn-row">
+              <button type="button" class="zelda-btn zelda-btn-cyan" data-ss-charge>Raise Sword (+30%)</button>
+              <button type="button" class="zelda-btn zelda-btn-gold" data-ss-fire ${ready ? "" : "disabled"}>Unleash Skyward Strike!</button>
+            </div>
+          `;
+        } else if (z.tab === "la") {
+          const awake = z.laLit.size >= 8;
+          bodyHtml = `
+            <div class="zelda-eyebrow">${
+              awake ? "\u2726 The Wind Fish Awakens! \u2726" : `Ballad of the Wind Fish (${z.laLit.size} / 8 Instruments)`
+            }</div>
+            ${
+              awake
+                ? '<div class="la-windfish-wrap"><div style="font-size:2.8rem">\uD83D\uDC0B\u2728</div><p class="zelda-sub"><em>&ldquo;Koholint Island... a dream remembered.&rdquo;</em></p></div>'
+                : '<div class="la-egg">Wind Fish<br/>Egg</div>'
+            }
+            <div class="la-grid">
+              ${LA_INSTRUMENTS.map(
+                (ins) => `
+                  <button type="button" class="la-inst ${z.laLit.has(ins.id) ? "is-lit" : ""}" data-la-inst="${ins.id}">
+                    <div class="la-inst-icon">${ins.icon}</div>
+                    <div>${ins.name}</div>
+                  </button>
+                `
+              ).join("")}
+            </div>
+            <div class="zelda-btn-row">
+              <button type="button" class="zelda-btn zelda-btn-gold" data-la-all>Play Full Ballad</button>
+              <button type="button" class="zelda-btn" data-la-reset>Reset</button>
+            </div>
+          `;
+        }
+
+        const rainHtml =
+          z.tab === "oot" && z.ootEffect === "storm"
+            ? `<div class="oot-rain" aria-hidden="true">${Array.from({ length: 30 }, (_, i) => {
+                const left = (i * 3.4) % 99;
+                const dur = (0.75 + (i % 4) * 0.18).toFixed(2);
+                const del = ((i % 7) * 0.14).toFixed(2);
+                return `<span class="oot-drop" style="left:${left}%;--oot-dur:${dur}s;--oot-del:${del}s"></span>`;
+              }).join("")}</div>`
+            : "";
+
+        root.innerHTML = `
+          ${rainHtml}
+          <div class="zelda-shell">
+            ${tabsHtml()}
+            <div class="zelda-body">${bodyHtml}</div>
           </div>
-        `,
-        { label: "Tears of the Kingdom Korok Seed" }
-      );
-      const closeBtn = overlay.querySelector(".totk-close-pill");
-      if (closeBtn) closeBtn.addEventListener("click", closeActive);
+        `;
+        bindZeldaEvents();
+      };
+
+      const bindZeldaEvents = () => {
+        root.querySelectorAll("[data-z-tab]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            z.tab = btn.dataset.zTab;
+            renderZelda();
+          });
+        });
+
+        // BotW
+        root.querySelectorAll("[data-botw-rune]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            z.botwRune = btn.dataset.botwRune;
+            renderZelda();
+          });
+        });
+        const hitBtn = root.querySelector("[data-botw-hit]");
+        if (hitBtn) {
+          hitBtn.addEventListener("click", () => {
+            if (!z.botwLaunched) {
+              z.botwHits = Math.min(8, z.botwHits + 1);
+              playTone(320 + z.botwHits * 65, 0.14, "triangle", 0.12);
+              renderZelda();
+            }
+          });
+        }
+        const launchBtn = root.querySelector("[data-botw-launch]");
+        if (launchBtn) {
+          launchBtn.addEventListener("click", () => {
+            if (z.botwLaunched) {
+              z.botwLaunched = false;
+              z.botwHits = 0;
+            } else {
+              z.botwLaunched = true;
+              playTone(180, 0.28, "sawtooth", 0.08);
+            }
+            renderZelda();
+          });
+        }
+        const spawnBtn = root.querySelector("[data-botw-spawn]");
+        if (spawnBtn) {
+          spawnBtn.addEventListener("click", () => {
+            z.botwBomb = true;
+            z.botwBlast = false;
+            playTone(520, 0.15, "sine", 0.1);
+            renderZelda();
+          });
+        }
+        const detBtn = root.querySelector("[data-botw-det]");
+        if (detBtn) {
+          detBtn.addEventListener("click", () => {
+            if (!z.botwBomb) return;
+            z.botwBomb = false;
+            z.botwBlast = true;
+            playTone(110, 0.36, "sawtooth", 0.12);
+            renderZelda();
+            setTimeout(() => {
+              z.botwBlast = false;
+              if (activeOverlay === overlay && z.tab === "botw") renderZelda();
+            }, 650);
+          });
+        }
+
+        // TotK
+        const popBtn = root.querySelector("[data-totk-pop]");
+        if (popBtn) {
+          popBtn.addEventListener("click", () => {
+            z.totkPopped = true;
+            z.totkSeeds = nextKorokCount();
+            playChord([659.25, 880, 1046.5], 0.35, "sine", 0.1, 0.05);
+            renderZelda();
+          });
+        }
+        const againBtn = root.querySelector("[data-totk-again]");
+        if (againBtn) {
+          againBtn.addEventListener("click", () => {
+            z.totkPopped = false;
+            renderZelda();
+          });
+        }
+        const recallBtn = root.querySelector("[data-totk-recall]");
+        if (recallBtn) {
+          recallBtn.addEventListener("click", () => {
+            z.totkRecall = !z.totkRecall;
+            playTone(z.totkRecall ? 740 : 520, 0.22, "triangle", 0.1);
+            renderZelda();
+          });
+        }
+
+        // OoT
+        root.querySelectorAll("[data-oot-note]").forEach((btn) => {
+          btn.addEventListener("click", () => pushOotNote(btn.dataset.ootNote));
+        });
+        root.querySelectorAll("[data-oot-auto]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            z.ootBuf = [];
+            const seq = btn.dataset.ootAuto.split("");
+            seq.forEach((n, idx) => {
+              setTimeout(() => {
+                if (activeOverlay === overlay && z.tab === "oot") pushOotNote(n);
+              }, idx * 200);
+            });
+          });
+        });
+        const ootClear = root.querySelector("[data-oot-clear]");
+        if (ootClear) {
+          ootClear.addEventListener("click", () => {
+            z.ootBuf = [];
+            z.ootEffect = null;
+            z.ootMsg = "Play notes (clicks or Arrow keys + A) \u2014 try Song of Storms: A \u25BC \u25B2 A \u25BC \u25B2";
+            renderZelda();
+          });
+        }
+
+        // Skyward Sword
+        const ssCharge = root.querySelector("[data-ss-charge]");
+        if (ssCharge) {
+          ssCharge.addEventListener("click", () => {
+            z.ssCharge = Math.min(100, z.ssCharge + 30);
+            playTone(420 + z.ssCharge * 5, 0.22, "triangle", 0.1);
+            renderZelda();
+          });
+        }
+        const ssFire = root.querySelector("[data-ss-fire]");
+        if (ssFire) {
+          ssFire.addEventListener("click", () => {
+            z.ssCharge = 0;
+            playChord([659.25, 987.77, 1318.5], 0.55, "sine", 0.11, 0.04);
+            const beam = document.createElement("div");
+            beam.className = "ss-beam";
+            overlay.appendChild(beam);
+            setTimeout(() => {
+              if (beam.parentNode) beam.parentNode.removeChild(beam);
+            }, 780);
+            renderZelda();
+          });
+        }
+
+        // Link's Awakening
+        root.querySelectorAll("[data-la-inst]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.laInst);
+            z.laLit.add(id);
+            playTone(LA_INSTRUMENTS[id].freq, 0.34, "triangle", 0.12);
+            renderZelda();
+          });
+        });
+        const laAll = root.querySelector("[data-la-all]");
+        if (laAll) {
+          laAll.addEventListener("click", () => {
+            LA_INSTRUMENTS.forEach((ins, idx) => {
+              setTimeout(() => {
+                if (activeOverlay === overlay && z.tab === "la") {
+                  z.laLit.add(ins.id);
+                  playTone(ins.freq, 0.32, "triangle", 0.11);
+                  renderZelda();
+                }
+              }, idx * 140);
+            });
+          });
+        }
+        const laReset = root.querySelector("[data-la-reset]");
+        if (laReset) {
+          laReset.addEventListener("click", () => {
+            z.laLit = new Set();
+            renderZelda();
+          });
+        }
+
+        // Echoes of Wisdom
+        root.querySelectorAll("[data-eow-type]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            z.eowType = btn.dataset.eowType;
+            renderZelda();
+          });
+        });
+        const eowClear = root.querySelector("[data-eow-clear]");
+        if (eowClear) {
+          eowClear.addEventListener("click", (e) => {
+            e.stopPropagation();
+            z.eowPlaced = [];
+            renderZelda();
+          });
+        }
+        const eowStage = root.querySelector("[data-eow-stage]");
+        if (eowStage) {
+          eowStage.addEventListener("click", (e) => {
+            const meta = EOW_ECHOES.find((m) => m.id === z.eowType);
+            if (!meta) return;
+            z.eowPlaced.push({ type: meta.id, x: e.clientX, y: e.clientY, cost: meta.cost });
+            while (z.eowPlaced.reduce((s, item) => s + item.cost, 0) > 3 && z.eowPlaced.length > 1) {
+              z.eowPlaced.shift();
+            }
+            playTone(740, 0.16, "sine", 0.1);
+            renderZelda();
+          });
+        }
+      };
+
+      renderZelda();
     },
   });
 
