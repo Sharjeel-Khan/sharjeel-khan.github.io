@@ -16139,6 +16139,61 @@ body.dark-mode .ee-spot {
   filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.75));
 }
 
+/* Ensure global body.dark-mode p/h3 rules never wash out themed overlay cards */
+body.dark-mode .ee-overlay .aw-paper p.aw-paper-body {
+  color: #1c1917;
+}
+body.dark-mode .ee-overlay .aw-paper p.aw-paper-quote {
+  color: #0c0a09;
+}
+body.dark-mode .ee-overlay .ctrl-dossier p.ctrl-body {
+  color: #18181b;
+}
+body.dark-mode .ee-overlay .pl-card h3.pl-title, body.dark-mode .ee-overlay .pl-card .pl-title.h3,
+body.dark-mode .ee-overlay .pl-card p.pl-prompt,
+body.dark-mode .ee-overlay .pl-card p.pl-prompt strong {
+  color: #2b1a0e;
+}
+body.dark-mode .ee-overlay .pl-card .pl-solved p.pl-solved-exp {
+  color: rgba(254, 243, 199, 0.92);
+}
+body.dark-mode .ee-overlay .bp-modal h3.bp-title, body.dark-mode .ee-overlay .bp-modal .bp-title.h3 {
+  color: #ffffff;
+}
+body.dark-mode .ee-overlay .bp-modal p.bp-result-desc {
+  color: #e0f2fe;
+}
+body.dark-mode .ee-overlay .e33-card p.e33-quote {
+  color: rgba(243, 234, 214, 0.94);
+}
+body.dark-mode .ee-overlay .totk-dialog p.totk-quote {
+  color: #f8f5e6;
+}
+body.dark-mode .ee-overlay .totk-dialog p.totk-sub {
+  color: #c7d4cc;
+}
+body.dark-mode .ee-overlay .gow-tablet p.gow-quote {
+  color: #cbd5e1;
+}
+body.dark-mode .ee-overlay .d2-panel p.d2-line {
+  color: #f1f5f9;
+}
+body.dark-mode .ee-overlay .p5-message p.p5-body {
+  color: #f8fafc;
+}
+body.dark-mode .ee-overlay .hk-card p.hk-quote {
+  color: #ffffff;
+}
+body.dark-mode .ee-overlay .aa-court-box p.aa-text {
+  color: #f8fafc;
+}
+body.dark-mode .ee-overlay .halo-comms p.halo-comms-line {
+  color: #f0f9ff;
+}
+body.dark-mode .ee-overlay .ee-trophies-card h3.ee-trophies-title, body.dark-mode .ee-overlay .ee-trophies-card .ee-trophies-title.h3 {
+  color: #e6edf3;
+}
+
 @media print {
   .ee-overlay,
   .ee-trophy-toast,
