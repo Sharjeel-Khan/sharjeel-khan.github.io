@@ -1404,6 +1404,177 @@
     },
   });
 
+  // ── 15. Kagurabachi · Interactive Enten Katana Slash ──────────────────
+  const KB_MODES = {
+    kuro: {
+      fill: "#09090b",
+      stroke: "#f8fafc",
+      edge: "#ffffff",
+      glow: "rgba(255, 255, 255, 0.85)",
+      beam: "linear-gradient(90deg, transparent, #09090b, #ffffff, #09090b, transparent)",
+    },
+    aka: {
+      fill: "#7f1d1d",
+      stroke: "#fca5a5",
+      edge: "#fca5a5",
+      glow: "rgba(248, 113, 113, 0.9)",
+      beam: "linear-gradient(90deg, transparent, #991b1b, #fecaca, #dc2626, transparent)",
+    },
+    nishiki: {
+      fill: "#18181b",
+      stroke: "#fde047",
+      edge: "#fde047",
+      glow: "rgba(251, 191, 36, 0.9)",
+      beam: "linear-gradient(90deg, transparent, #b45309, #fef08a, #f97316, transparent)",
+    },
+  };
+
+  const makeGoldfishSvg = (fill, stroke) => `
+    <svg viewBox="0 0 90 48" width="96" height="50" aria-hidden="true">
+      <path d="M22 24 C34 10 56 10 68 24 C56 38 34 38 22 24 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+      <path d="M24 24 L4 9 C11 20 11 28 4 39 Z" fill="${stroke}" opacity="0.9" />
+      <path d="M44 13 C50 4 58 6 56 15" fill="none" stroke="${stroke}" stroke-width="2" />
+      <circle cx="58" cy="22" r="2.3" fill="${stroke}" />
+    </svg>
+  `;
+
+  register({
+    id: "kagurabachi",
+    title: "Kagurabachi · Enten Slash",
+    aliases: ["kagurabachi", "enten", "chihiro", "kuro", "aka", "nishiki", "goldfish"],
+    hint: "Swipe or click across the screen to slash with Enten.",
+    run: () => {
+      let mode = "kuro";
+      let cuts = 0;
+      let dragStart = null;
+      const siteContainer = document.querySelector(".container-fluid");
+
+      const overlay = mountOverlay(
+        "ee-kb-overlay",
+        `
+          <div class="kb-hud-top" data-kb-hud>
+            Swipe or click anywhere to <strong>SLASH WITH ENTEN</strong>
+          </div>
+          <div class="kb-stage" data-kb-stage></div>
+          <div class="kb-modes">
+            <button type="button" class="kb-mode-btn is-active" data-kb-mode="kuro">黒 KURO</button>
+            <button type="button" class="kb-mode-btn" data-kb-mode="aka">赤 AKA</button>
+            <button type="button" class="kb-mode-btn" data-kb-mode="nishiki">錦 NISHIKI</button>
+          </div>
+        `,
+        {
+          label: "Kagurabachi Interactive Enten Slash",
+          closeOnBackdrop: false,
+          onCleanup: () => {
+            if (siteContainer) siteContainer.classList.remove("kb-site-jolt");
+          },
+        }
+      );
+
+      const stage = overlay.querySelector("[data-kb-stage]");
+      const hud = overlay.querySelector("[data-kb-hud]");
+
+      const unleashSlash = (cx, cy, angleDeg) => {
+        if (!stage) return;
+        const pal = KB_MODES[mode];
+        cuts += 1;
+        if (hud) {
+          hud.innerHTML = `Swipe or click anywhere to <strong>SLASH WITH ENTEN</strong> (${cuts} cut${cuts === 1 ? "" : "s"})`;
+        }
+
+        if (siteContainer) {
+          siteContainer.classList.remove("kb-site-jolt");
+          void siteContainer.offsetWidth;
+          siteContainer.classList.add("kb-site-jolt");
+        }
+
+        const rift = document.createElement("div");
+        rift.className = "kb-rift";
+        rift.style.left = `${cx}px`;
+        rift.style.top = `${cy}px`;
+        rift.style.setProperty("--kb-ang", `${angleDeg}deg`);
+        rift.style.setProperty("--kb-edge", pal.edge);
+        rift.style.setProperty("--kb-glow", pal.glow);
+
+        const glint = document.createElement("div");
+        glint.className = "kb-glint";
+        glint.style.left = `${cx}px`;
+        glint.style.top = `${cy}px`;
+        glint.style.setProperty("--kb-ang", `${angleDeg}deg`);
+        glint.style.setProperty("--kb-beam", pal.beam);
+        glint.style.setProperty("--kb-glow", pal.glow);
+
+        stage.appendChild(rift);
+        stage.appendChild(glint);
+
+        const rad = (angleDeg * Math.PI) / 180;
+        const fishConfigs = [
+          { fill: pal.fill, stroke: pal.stroke, dx: Math.cos(rad) * 190, dy: Math.sin(rad) * 190 - 45, rot: angleDeg },
+          { fill: "#991b1b", stroke: "#fca5a5", dx: -Math.cos(rad) * 185, dy: -Math.sin(rad) * 185 + 40, rot: angleDeg + 180 },
+          { fill: "#18181b", stroke: "#fde047", dx: Math.cos(rad - 0.55) * 145, dy: Math.sin(rad - 0.55) * 145 - 85, rot: angleDeg - 28 },
+        ];
+
+        const fishEls = fishConfigs.map((cfg) => {
+          const el = document.createElement("div");
+          el.className = "kb-fish-fx";
+          el.style.left = `${cx}px`;
+          el.style.top = `${cy}px`;
+          el.style.setProperty("--kb-dx", `${cfg.dx.toFixed(0)}px`);
+          el.style.setProperty("--kb-dy", `${cfg.dy.toFixed(0)}px`);
+          el.style.setProperty("--kb-frot", `${cfg.rot.toFixed(0)}deg`);
+          el.innerHTML = makeGoldfishSvg(cfg.fill, cfg.stroke);
+          stage.appendChild(el);
+          return el;
+        });
+
+        setTimeout(() => {
+          [rift, glint, ...fishEls].forEach((node) => {
+            if (node.parentNode) node.parentNode.removeChild(node);
+          });
+        }, 1250);
+      };
+
+      if (stage) {
+        stage.addEventListener("pointerdown", (e) => {
+          dragStart = { x: e.clientX, y: e.clientY };
+        });
+        stage.addEventListener("pointerup", (e) => {
+          if (!dragStart) return;
+          const dx = e.clientX - dragStart.x;
+          const dy = e.clientY - dragStart.y;
+          const mx = (e.clientX + dragStart.x) / 2;
+          const my = (e.clientY + dragStart.y) / 2;
+          dragStart = null;
+          if (Math.hypot(dx, dy) > 26) {
+            const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+            const norm = deg > 90 ? deg - 180 : deg < -90 ? deg + 180 : deg;
+            unleashSlash(mx, my, Math.max(-42, Math.min(42, norm)));
+          } else {
+            unleashSlash(e.clientX, e.clientY, cuts % 2 === 0 ? -18 : 16);
+          }
+        });
+      }
+
+      overlay.querySelectorAll("[data-kb-mode]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          mode = btn.dataset.kbMode;
+          overlay.querySelectorAll("[data-kb-mode]").forEach((b) => {
+            b.classList.toggle("is-active", b === btn);
+          });
+          unleashSlash(window.innerWidth / 2, window.innerHeight / 2, cuts % 2 === 0 ? -16 : 16);
+        });
+      });
+
+      // Trigger an initial signature Enten slash on open
+      setTimeout(() => {
+        if (activeOverlay === overlay) {
+          unleashSlash(window.innerWidth / 2, window.innerHeight / 2, -16);
+        }
+      }, 120);
+    },
+  });
+
   // ── On-Page Hidden Triggers (Fixed Thematic + Randomized Roamers) ─────
   const FIXED_PAGE_SPOTS = [
     {
@@ -1499,10 +1670,17 @@
       label: "Hidden Hint Coin",
       html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">?</text></svg>',
     },
+    {
+      eggId: "kagurabachi",
+      cls: "ee-spot-kb",
+      label: "Hidden Enten goldfish",
+      html: '<svg width="18" height="14" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M10 11 C15 5 24 5 30 11 C24 17 15 17 10 11 Z" stroke="currentColor" stroke-width="1.8"/><path d="M10 11 L2 5 C5 9 5 13 2 17 Z" fill="currentColor"/><circle cx="24" cy="10" r="1.4" fill="currentColor"/></svg>',
+    },
   ];
 
   const ROAMER_SLOTS = [
     { section: "#home", pos: "ee-spot-left" },
+    { section: "#home", pos: "ee-spot-center" },
     { section: "#about", pos: "ee-spot-left" },
     { section: "#experience", pos: "ee-spot-left" },
     { section: "#publications", pos: "ee-spot-left" },
