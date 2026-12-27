@@ -647,31 +647,8 @@
     ],
   ];
 
-  const P5_EMBLEM_SVG = `
-    <svg class="p5-emblem" viewBox="0 0 220 185" aria-hidden="true">
-      <!-- Razor-sharp sweeping flames silhouette -->
-      <path d="M110 8 Q126 30 144 36 Q156 18 166 20 Q160 44 166 56 Q184 44 196 52 Q180 72 178 86 Q198 84 206 96 Q186 110 176 122 Q188 134 180 146 Q160 144 148 152 Q144 168 132 170 Q118 160 110 176 Q102 160 88 170 Q76 168 72 152 Q60 144 40 146 Q32 134 44 122 Q34 110 14 96 Q22 84 42 86 Q40 72 24 52 Q36 44 54 56 Q60 44 54 20 Q64 18 76 36 Q94 30 110 8 Z"
-        fill="#090909" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="miter" />
-      <!-- Sharp crimson inner flame licks -->
-      <path d="M56 76 Q44 52 58 34 Q64 50 74 54 Q76 34 88 26 Q86 48 92 64 Z" fill="#d9001b" />
-      <path d="M164 78 Q176 54 162 34 Q156 50 146 54 Q144 36 134 28 Q134 50 128 66 Z" fill="#d9001b" />
-      <!-- Tilted stovepipe top hat -->
-      <g transform="rotate(11 110 62)">
-        <path d="M74 68 L68 18 Q110 8 152 18 L142 68 Z" fill="#090909" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" />
-        <path d="M73 53 Q109 45 144 53 L142 63 Q109 55 74 63 Z" fill="#ffffff" />
-        <path d="M44 74 Q108 54 174 74 Q109 68 44 74 Z" fill="#090909" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" />
-        <ellipse cx="109" cy="70" rx="64" ry="9" fill="#090909" stroke="#ffffff" stroke-width="3" />
-      </g>
-      <!-- Iconic winged white domino mask -->
-      <path d="M36 92 Q64 82 110 93 Q156 82 184 92 Q168 128 134 128 Q117 128 110 112 Q103 128 86 128 Q52 128 36 92 Z"
-        fill="#ffffff" stroke="#090909" stroke-width="4.5" stroke-linejoin="round" />
-      <!-- Sharp mischievous slanted eye slits -->
-      <path d="M56 101 L94 107 L72 116 Z" fill="#090909" />
-      <path d="M164 101 L126 107 L148 116 Z" fill="#090909" />
-      <!-- Lower crimson grin flame accent -->
-      <path d="M74 136 Q110 156 146 136 Q128 162 110 154 Q92 162 74 136 Z" fill="#d9001b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
-    </svg>
-  `;
+  const P5_EMBLEM_HTML =
+    '<img class="p5-emblem" src="assets/img/phantom-thieves.png" alt="Phantom Thieves of Hearts emblem" width="317" height="380" />';
 
   register({
     id: "persona5",
@@ -694,7 +671,7 @@
         `
           <div class="p5-card">
             <div class="p5-ransom" aria-label="Take Your Heart">${ransomHtml}</div>
-            ${P5_EMBLEM_SVG}
+            ${P5_EMBLEM_HTML}
             <div class="p5-message">
               <div class="p5-salutation">To the Curious Visitor,</div>
               <p class="p5-body">
